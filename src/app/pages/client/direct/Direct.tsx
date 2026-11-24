@@ -65,7 +65,7 @@ import {
   useRoomsNotificationPreferencesContext,
 } from '../../../hooks/useRoomsNotificationPreferences';
 import { useDirectCreateSelected } from '../../../hooks/router/useDirectSelected';
-import { dtAdminsAtom, DtAdmin } from '../../../state/dtAdmins';
+import { DtAdmin, isDtAdminDmOff, useDtAdmins } from '../../../state/dtAdmins';
 import { ARCHIVED_REASON } from '../../../features/dt-archive/archivedDms';
 
 type DirectMenuProps = {
@@ -154,13 +154,50 @@ function DirectHeader() {
   );
 }
 
+// DT (Req 9): si todas las admins tienen apagado "Recibe mensajes privados"
+function DtNoAdminsNotice() {
+  const [telegramUrl, setTelegramUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const apiUrl = import.meta.env.VITE_DT_API_URL as string;
+    fetch(`${apiUrl}/settings/public`)
+      .then((r) => r.json())
+      .then((data: { telegramSupportUrl?: string | null }) =>
+        setTelegramUrl(data.telegramSupportUrl ?? null)
+      )
+      .catch(() => setTelegramUrl(null));
+  }, []);
+  return (
+    <Text size="T300" align="Center" style={{ padding: config.space.S200 }}>
+      Por el momento no hay administradoras disponibles para mensajes privados.
+      {telegramUrl && (
+        <>
+          {' '}
+          Escribinos por{' '}
+          <a href={telegramUrl} target="_blank" rel="noopener noreferrer">
+            Telegram
+          </a>
+          .
+        </>
+      )}
+    </Text>
+  );
+}
+
 type DirectEmptyProps = {
   isAdmin: boolean;
   dtAdmins: DtAdmin[] | null;
+  noAdminAvailable: boolean;
+  myDmOff: boolean;
   onAdminClick: (admin: DtAdmin) => void;
 };
 
-function DirectEmpty({ isAdmin, dtAdmins, onAdminClick }: DirectEmptyProps) {
+function DirectEmpty({
+  isAdmin,
+  dtAdmins,
+  noAdminAvailable,
+  myDmOff,
+  onAdminClick,
+}: DirectEmptyProps) {
   const navigate = useNavigate();
 
   if (!isAdmin) {
@@ -174,9 +211,13 @@ function DirectEmpty({ isAdmin, dtAdmins, onAdminClick }: DirectEmptyProps) {
             </Text>
           }
           content={
-            <Text size="T300" align="Center">
-              Enviá un mensaje a un administrador.
-            </Text>
+            noAdminAvailable ? (
+              <DtNoAdminsNotice />
+            ) : (
+              <Text size="T300" align="Center">
+                Enviá un mensaje a un administrador.
+              </Text>
+            )
           }
           options={
             <Box direction="Column" gap="200">
@@ -210,15 +251,19 @@ function DirectEmpty({ isAdmin, dtAdmins, onAdminClick }: DirectEmptyProps) {
         }
         content={
           <Text size="T300" align="Center">
-            Aún no tienes ningún mensaje directo.
+            {myDmOff
+              ? 'Tus mensajes privados están desactivados por el momento.'
+              : 'Aún no tienes ningún mensaje directo.'}
           </Text>
         }
         options={
-          <Button variant="Secondary" size="300" onClick={() => navigate(getDirectCreatePath())}>
-            <Text size="B300" truncate>
-              Mensaje directo
-            </Text>
-          </Button>
+          myDmOff ? undefined : (
+            <Button variant="Secondary" size="300" onClick={() => navigate(getDirectCreatePath())}>
+              <Text size="B300" truncate>
+                Mensaje directo
+              </Text>
+            </Button>
+          )
         }
       />
     </NavEmptyCenter>
@@ -236,18 +281,18 @@ export function Direct() {
   const navigate = useNavigate();
 
   const isAdmin = useMemo(() => localStorage.getItem('dt_is_admin') === 'true', []);
-  const [dtAdmins, setDtAdmins] = useAtom(dtAdminsAtom);
+  const allDtAdmins = useDtAdmins();
+  // DT (Req 9): las usuarias solo ven las admins que reciben mensajes privados;
+  // una admin apagada no puede empezar chats
+  const dtAdmins = useMemo(
+    () => allDtAdmins?.filter((admin) => admin.acceptsDirectMessages) ?? null,
+    [allDtAdmins]
+  );
+  const noAdminAvailable =
+    !isAdmin && !!allDtAdmins && allDtAdmins.length > 0 && dtAdmins?.length === 0;
+  const myDmOff = isAdmin && isDtAdminDmOff(allDtAdmins, mx.getSafeUserId());
   const [confirmAdmin, setConfirmAdmin] = useState<DtAdmin | null>(null);
   const [confirmRoomPath, setConfirmRoomPath] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (isAdmin || dtAdmins !== null) return;
-    const apiUrl = import.meta.env.VITE_DT_API_URL as string;
-    fetch(`${apiUrl}/matrix/admins`)
-      .then((r) => r.json())
-      .then((data: DtAdmin[]) => setDtAdmins(data))
-      .catch(() => setDtAdmins([]));
-  }, [isAdmin, dtAdmins, setDtAdmins]);
 
   const handleAdminClick = useCallback(
     async (admin: DtAdmin) => {
@@ -332,11 +377,22 @@ export function Direct() {
     <PageNav>
       <DirectHeader />
       {noRoomToDisplay ? (
-        <DirectEmpty isAdmin={isAdmin} dtAdmins={dtAdmins} onAdminClick={setConfirmAdmin} />
+        <DirectEmpty
+          isAdmin={isAdmin}
+          dtAdmins={dtAdmins}
+          noAdminAvailable={noAdminAvailable}
+          myDmOff={myDmOff}
+          onAdminClick={setConfirmAdmin}
+        />
       ) : (
         <PageNavContent scrollRef={scrollRef}>
           <Box direction="Column" gap="300">
-            {isAdmin ? (
+            {isAdmin && myDmOff && (
+              <Text size="T300" align="Center" style={{ padding: config.space.S200 }}>
+                Tus mensajes privados están desactivados por el momento.
+              </Text>
+            )}
+            {isAdmin && !myDmOff && (
               <NavCategory>
                 <NavItem variant="Background" radii="400" aria-selected={createDirectSelected}>
                   <NavButton onClick={() => navigate(getDirectCreatePath())}>
@@ -355,8 +411,10 @@ export function Direct() {
                   </NavButton>
                 </NavItem>
               </NavCategory>
-            ) : (
+            )}
+            {!isAdmin && (
               <NavCategory>
+                {noAdminAvailable && <DtNoAdminsNotice />}
                 {(dtAdmins ?? []).map((admin) => (
                   <NavItem key={admin.synapseUserId} variant="Background" radii="400">
                     <NavButton onClick={() => setConfirmAdmin(admin)}>

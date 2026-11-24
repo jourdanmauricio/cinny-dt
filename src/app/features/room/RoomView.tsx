@@ -25,6 +25,7 @@ import { useRoom, useIsDirectRoom } from '../../hooks/useRoom';
 import { ThemeKind, useActiveTheme } from '../../hooks/useTheme';
 import * as css from './RoomView.css';
 import { useResizeObserver } from '../../hooks/useResizeObserver';
+import { isDmBlockedByDtAdmin, useDtAdmins } from '../../state/dtAdmins';
 
 const FN_KEYS_REGEX = /^F\d+$/;
 const shouldFocusMessageField = (evt: KeyboardEvent): boolean => {
@@ -80,6 +81,16 @@ export function RoomView({ eventId }: { eventId?: string }) {
   const permissions = useRoomPermissions(creators, powerLevels);
   const canMessage = permissions.event(EventType.RoomMessage, mx.getSafeUserId());
 
+  // DT (Req 9): chat privado con una admin que no recibe mensajes privados.
+  // Del lado de la admin el DM no siempre figura en m.direct: se toma también
+  // la sala de dos (el mismo criterio que RoomViewHeader). El conteo de unidos
+  // viene del resumen de la sala, así que un canal grande nunca entra.
+  const dtAdmins = useDtAdmins();
+  const dmBlocked =
+    (isDirect || room.getJoinedMemberCount() <= 2) &&
+    isDmBlockedByDtAdmin(room, dtAdmins, mx.getSafeUserId());
+  const isDtAdmin = localStorage.getItem('dt_is_admin') === 'true';
+
   useKeyDown(
     window,
     useCallback(
@@ -126,7 +137,20 @@ export function RoomView({ eventId }: { eventId?: string }) {
             />
           ) : (
             <>
-              {canMessage && (
+              {dmBlocked && (
+                <RoomInputPlaceholder
+                  style={{ padding: config.space.S200 }}
+                  alignItems="Center"
+                  justifyContent="Center"
+                >
+                  <Text align="Center">
+                    {isDtAdmin
+                      ? 'Tus mensajes privados están desactivados por el momento.'
+                      : 'Esta administradora no recibe mensajes privados por el momento.'}
+                  </Text>
+                </RoomInputPlaceholder>
+              )}
+              {!dmBlocked && canMessage && (
                 <RoomInput
                   room={room}
                   editor={editor}
@@ -135,7 +159,7 @@ export function RoomView({ eventId }: { eventId?: string }) {
                   ref={roomInputRef}
                 />
               )}
-              {!canMessage && (
+              {!dmBlocked && !canMessage && (
                 <RoomInputPlaceholder
                   style={{ padding: config.space.S200 }}
                   alignItems="Center"

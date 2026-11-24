@@ -16,6 +16,7 @@ import { useAlive } from '../../hooks/useAlive';
 import { getDirectPath, getDirectRoomPath } from '../../pages/pathUtils';
 import { AppIdMatch, AppIdMatches, searchByAppId } from '../../components/app-id-search';
 import { recoverArchivedDmWith } from '../dt-archive/archivedDms';
+import { isDtAdminDmOff, useDtAdmins } from '../../state/dtAdmins';
 
 type CreateChatProps = {
   defaultUserId?: string;
@@ -26,10 +27,13 @@ export function CreateChat({ defaultUserId }: CreateChatProps) {
   const navigate = useNavigate();
 
   const isAdmin = localStorage.getItem('dt_is_admin') === 'true';
+  // DT (Req 9): una admin que no recibe mensajes privados tampoco los empieza
+  const dtAdmins = useDtAdmins();
+  const dmOff = isDtAdminDmOff(dtAdmins, mx.getSafeUserId());
 
   useEffect(() => {
-    if (!isAdmin) navigate(getDirectPath(), { replace: true });
-  }, [isAdmin, navigate]);
+    if (!isAdmin || dmOff) navigate(getDirectPath(), { replace: true });
+  }, [isAdmin, dmOff, navigate]);
 
   const [invalidUserId, setInvalidUserId] = useState(false);
   const userIdInputRef = useRef<HTMLInputElement>(null);
@@ -89,7 +93,7 @@ export function CreateChat({ defaultUserId }: CreateChatProps) {
     });
   };
 
-  if (!isAdmin) return null;
+  if (!isAdmin || dmOff) return null;
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = (evt) => {
     evt.preventDefault();

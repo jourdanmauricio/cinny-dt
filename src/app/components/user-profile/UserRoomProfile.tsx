@@ -23,6 +23,7 @@ import { useMemberPowerCompare } from '../../hooks/useMemberPowerCompare';
 import { CreatorChip } from './CreatorChip';
 import { getDirectCreatePath, withSearchParam } from '../../pages/pathUtils';
 import { DirectCreateSearchParams } from '../../pages/paths';
+import { isDtAdminDmOff, useDtAdmins } from '../../state/dtAdmins';
 
 type AppOrigin = 'sugo' | 'contigo';
 type ProfileInfo = { sugoId: string | null; appOrigin: AppOrigin | null };
@@ -67,6 +68,9 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
   const presence = useUserPresence(userId);
 
   const isAdmin = localStorage.getItem('dt_is_admin') === 'true';
+  // DT (Req 9): sin "Mensaje" para una admin que no recibe mensajes privados
+  const dtAdmins = useDtAdmins();
+  const myDmOff = isDtAdminDmOff(dtAdmins, myUserId);
 
   const [profileInfo, setProfileInfo] = useState<ProfileInfo>({ sugoId: null, appOrigin: null });
 
@@ -124,7 +128,7 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
               sugoId={isAdmin && userId !== myUserId ? profileInfo.sugoId : null}
               appOrigin={isAdmin && userId !== myUserId ? profileInfo.appOrigin : null}
             />
-            {userId !== myUserId && isAdmin && (
+            {userId !== myUserId && isAdmin && !myDmOff && (
               <Box shrink="No">
                 <Button
                   size="300"
