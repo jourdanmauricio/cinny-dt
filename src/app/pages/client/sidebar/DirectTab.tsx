@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import React, { MouseEventHandler, forwardRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -28,6 +29,7 @@ import {
   SidebarItemBadge,
   SidebarItemTooltip,
   useNavLayout,
+  NavBarMarkedBadge,
 } from '../../../components/sidebar';
 import * as css from '../../../components/sidebar/Sidebar.css';
 import { useDirectsHasMarkedUnread } from '../../../hooks/useMarkedUnread';
@@ -130,7 +132,12 @@ export function DirectTab() {
         </SidebarItemBadge>
       )}
       {hasMarkedUnread && localStorage.getItem('dt_is_admin') === 'true' && (
-        <div className={css.SidebarItemMarkedBadge}>
+        <div
+          className={classNames(
+            css.SidebarItemMarkedBadge,
+            navLayout === 'bar' && NavBarMarkedBadge
+          )}
+        >
           <Badge size="200" variant="Secondary" fill="Solid" radii="Pill" />
         </div>
       )}

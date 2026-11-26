@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 import { toRem } from 'folds';
 import { darkTheme } from '../../../colors.css';
 import {
@@ -128,4 +128,25 @@ export const NavBarBadge = style({
       left: 'auto',
     },
   },
+});
+
+// Marca de "chat marcado como no leído" (DMs, admins): arriba a la izquierda, para no quedar
+// encima del contador
+export const NavBarMarkedBadge = style({
+  selectors: {
+    '&&': {
+      top: toRem(2),
+      left: toRem(0),
+      right: 'auto',
+    },
+  },
+});
+
+// Contadores y marca en rosa fuerte con aro blanco, como la maqueta (en la barra lateral de
+// la computadora quedan como siempre)
+const BAR_BADGE_COLOR = '#E84A86';
+globalStyle(`${NavBarBadge}${NavBarBadge} > *, ${NavBarMarkedBadge}${NavBarMarkedBadge} > *`, {
+  backgroundColor: BAR_BADGE_COLOR,
+  color: '#fff',
+  boxShadow: '0 0 0 2px rgba(255, 255, 255, 0.8)',
 });
