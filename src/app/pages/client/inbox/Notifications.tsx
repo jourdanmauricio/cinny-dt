@@ -20,6 +20,7 @@ import {
   INotificationsResponse,
   IRoomEvent,
   JoinRule,
+  MatrixEvent,
   Method,
   RelationType,
   Room,
@@ -69,6 +70,7 @@ import { settingsAtom } from '../../../state/settings';
 import { Image } from '../../../components/media';
 import { ImageViewer } from '../../../components/image-viewer';
 import { GetContentCallback, MessageEvent, StateEvent } from '../../../../types/matrix/room';
+import { useMemberEventParser } from '../../../hooks/useMemberEventParser';
 import { useMatrixEventRenderer } from '../../../hooks/useMatrixEventRenderer';
 import * as customHtmlCss from '../../../styles/CustomHtml.css';
 import { useRoomNavigate } from '../../../hooks/useRoomNavigate';
@@ -265,6 +267,7 @@ function RoomNotificationsGroupComp({
     [mx, room, linkifyOpts, mentionClickHandler, spoilerClickHandler, useAuthentication]
   );
 
+  const parseMemberEvent = useMemberEventParser();
   const renderMatrixEvent = useMatrixEventRenderer<[IRoomEvent, string, GetContentCallback]>(
     {
       [MessageEvent.RoomMessage]: (event, displayName, getContent) => {
@@ -295,8 +298,8 @@ function RoomNotificationsGroupComp({
           return (
             <Box grow="Yes" direction="Column">
               <Text size="T400" priority="300">
+                {'Evento '}
                 <code className={customHtmlCss.Code}>{evt.type}</code>
-                {' event'}
               </Text>
             </Box>
           );
@@ -377,12 +380,25 @@ function RoomNotificationsGroupComp({
           />
         );
       },
+      // DT: avisos de miembros (invitaciones, ingresos…) con los mismos textos en castellano
+      // que la sala, en vez de "m.room.member event"
+      [StateEvent.RoomMember]: (event) => {
+        const parsed = parseMemberEvent(new MatrixEvent(event));
+        return (
+          <Box grow="Yes" alignItems="Center" gap="200">
+            <Icon size="100" src={parsed.icon} />
+            <Text size="T400" priority="300">
+              {parsed.body}
+            </Text>
+          </Box>
+        );
+      },
       [StateEvent.RoomTombstone]: (event) => {
         const { content } = event;
         return (
           <Box grow="Yes" direction="Column">
             <Text size="T400" priority="300">
-              Room Tombstone. {content.body}
+              Sala reemplazada. {content.body}
             </Text>
           </Box>
         );
@@ -396,8 +412,8 @@ function RoomNotificationsGroupComp({
       return (
         <Box grow="Yes" direction="Column">
           <Text size="T400" priority="300">
+            {'Evento '}
             <code className={customHtmlCss.Code}>{event.type}</code>
-            {' event'}
           </Text>
         </Box>
       );
@@ -530,7 +546,7 @@ function RoomNotificationsGroupComp({
                       variant="Secondary"
                       radii="400"
                     >
-                      <Text size="T200">Open</Text>
+                      <Text size="T200">Abrir</Text>
                     </Chip>
                   </Box>
                 </Box>
