@@ -16,6 +16,7 @@ import {
   SidebarItem,
   SidebarItemBadge,
   SidebarItemTooltip,
+  useNavLayout,
 } from '../../../components/sidebar';
 import { useHomeSelected } from '../../../hooks/router/useHomeSelected';
 import { UnreadBadge } from '../../../components/unread-badge';
@@ -73,6 +74,8 @@ export function HomeTab() {
   const homeUnread = useRoomsUnread(orphanRooms, roomToUnreadAtom);
   const homeSelected = useHomeSelected();
   const [menuAnchor, setMenuAnchor] = useState<RectCords>();
+  // DT (Req 13): en la barra de abajo el menú se abre hacia arriba
+  const navLayout = useNavLayout();
 
   const handleHomeClick = () => {
     const activePath = navToActivePath.get('home');
@@ -116,8 +119,8 @@ export function HomeTab() {
       {menuAnchor && (
         <PopOut
           anchor={menuAnchor}
-          position="Right"
-          align="Start"
+          position={navLayout === 'bar' ? 'Top' : 'Right'}
+          align={navLayout === 'bar' ? 'Center' : 'Start'}
           content={
             <FocusTrap
               focusTrapOptions={{

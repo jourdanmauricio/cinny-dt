@@ -49,10 +49,11 @@ export function Inbox() {
 
   return (
     <PageNav>
-      <PageNavHeader>
+      {/* DT (Req 13): encabezado de la lista sin línea y con el título más grande */}
+      <PageNavHeader outlined={false}>
         <Box grow="Yes" gap="300">
           <Box grow="Yes">
-            <Text size="H4" truncate>
+            <Text size="H3" truncate>
               Bandeja de entrada
             </Text>
           </Box>

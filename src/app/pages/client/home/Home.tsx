@@ -136,10 +136,11 @@ function HomeHeader({ rooms }: { rooms: string[] }) {
 
   return (
     <>
-      <PageNavHeader>
+      {/* DT (Req 13): encabezado de la lista sin línea y con el título más grande */}
+      <PageNavHeader outlined={false}>
         <Box alignItems="Center" grow="Yes" gap="300">
           <Box grow="Yes" direction="Column">
-            <Text size="H4" truncate>
+            <Text size="H3" truncate>
               Inicio
             </Text>
             {totalLabel && (

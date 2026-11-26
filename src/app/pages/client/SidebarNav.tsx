@@ -15,7 +15,6 @@ import {
   // ExploreTab,
   SettingsTab,
   UnverifiedTab,
-  SearchTab,
 } from './sidebar';
 // import { CreateTab } from './sidebar/CreateTab';
 import { ArchivedTab } from '../../features/dt-archive/ArchivedTab';
@@ -41,11 +40,11 @@ export function SidebarNav() {
             </SidebarStack> */}
           </Scroll>
         }
+        // DT (Req 13): sin la lupa (Buscar sale de Cinny en todos lados; también el Ctrl+K)
         sticky={
           <>
             <SidebarStackSeparator />
             <SidebarStack>
-              <SearchTab />
               <UnverifiedTab />
               <InboxTab />
               <SettingsTab />

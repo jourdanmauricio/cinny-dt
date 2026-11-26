@@ -1,6 +1,18 @@
 import React, { MouseEventHandler, forwardRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Box, Icon, Icons, Menu, MenuItem, PopOut, RectCords, Text, config, toRem } from 'folds';
+import {
+  Badge,
+  Box,
+  Icon,
+  Icons,
+  Menu,
+  MenuItem,
+  PopOut,
+  RectCords,
+  Text,
+  config,
+  toRem,
+} from 'folds';
 import FocusTrap from 'focus-trap-react';
 import { useAtomValue } from 'jotai';
 import { useDirects } from '../../../state/hooks/roomList';
@@ -15,6 +27,7 @@ import {
   SidebarItem,
   SidebarItemBadge,
   SidebarItemTooltip,
+  useNavLayout,
 } from '../../../components/sidebar';
 import * as css from '../../../components/sidebar/Sidebar.css';
 import { useDirectsHasMarkedUnread } from '../../../hooks/useMarkedUnread';
@@ -73,6 +86,8 @@ export function DirectTab() {
   const directUnread = useRoomsUnread(directs, roomToUnreadAtom);
   const hasMarkedUnread = useDirectsHasMarkedUnread(directs);
   const [menuAnchor, setMenuAnchor] = useState<RectCords>();
+  // DT (Req 13): en la barra de abajo el menú se abre hacia arriba
+  const navLayout = useNavLayout();
 
   const directSelected = useDirectSelected();
 
@@ -122,8 +137,8 @@ export function DirectTab() {
       {menuAnchor && (
         <PopOut
           anchor={menuAnchor}
-          position="Right"
-          align="Start"
+          position={navLayout === 'bar' ? 'Top' : 'Right'}
+          align={navLayout === 'bar' ? 'Center' : 'Start'}
           content={
             <FocusTrap
               focusTrapOptions={{

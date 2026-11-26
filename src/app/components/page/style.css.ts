@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css';
 import { recipe, RecipeVariants } from '@vanilla-extract/recipes';
 import { DefaultReset, color, config, toRem } from 'folds';
+import { NAV_BAR_SPACE } from '../sidebar/NavBar.css';
 
 export const PageNav = recipe({
   variants: {
@@ -56,7 +57,8 @@ export const PageNavContent = style({
   minHeight: '100%',
   padding: config.space.S200,
   paddingRight: 0,
-  paddingBottom: config.space.S700,
+  // DT (Req 13): más el alto de la barra de abajo del celular, cuando está
+  paddingBottom: `calc(${config.space.S700} + ${NAV_BAR_SPACE})`,
 });
 
 export const PageHeader = recipe({
