@@ -16,14 +16,20 @@ const SEARCH_DEBOUNCE_MS = 400;
 
 function ArchivedRow({
   item,
+  search,
   opening,
   onOpen,
 }: {
   item: ArchivedDm;
+  search: string;
   opening: boolean;
   onOpen: () => void;
 }) {
   const name = item.displayName?.trim() || item.otherSynapseUserId;
+  // DT: el buscador también busca por email; si el texto buscado está en el email, se
+  // muestra, para que se entienda por qué aparece (el nombre puede no tenerlo)
+  const term = search.trim().toLowerCase();
+  const emailMatches = !!term && !!item.email?.toLowerCase().includes(term);
   const archivedAt = new Date(item.archivedAt).toLocaleDateString('es-AR');
   return (
     <SequenceCard
@@ -52,6 +58,11 @@ function ArchivedRow({
             .filter(Boolean)
             .join(' · ')}
         </Text>
+        {emailMatches && (
+          <Text size="T200" priority="300" truncate>
+            {item.email}
+          </Text>
+        )}
       </Box>
       {opening && <Spinner size="200" />}
     </SequenceCard>
@@ -183,6 +194,7 @@ export function ArchivedDmsPage() {
                     <ArchivedRow
                       key={item.roomId}
                       item={item}
+                      search={search}
                       opening={openingId === item.roomId}
                       onOpen={() => handleOpen(item)}
                     />
