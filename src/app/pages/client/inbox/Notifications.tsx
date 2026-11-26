@@ -97,6 +97,7 @@ import {
 } from '../../../hooks/useMemberPowerTag';
 import { useRoomCreatorsTag } from '../../../hooks/useRoomCreatorsTag';
 import { useRoomCreators } from '../../../hooks/useRoomCreators';
+import { GlassBackButton, GlassHeaderSurface } from '../../../components/dt-glass-header';
 
 type RoomNotificationsGroup = {
   roomId: string;
@@ -636,16 +637,12 @@ export function Notifications() {
 
   return (
     <Page>
-      <PageHeader balance>
+      <PageHeader className={GlassHeaderSurface} outlined={false} balance>
         <Box grow="Yes" gap="200">
           <Box grow="Yes" basis="No">
             {screenSize === ScreenSize.Mobile && (
               <BackRouteHandler>
-                {(onBack) => (
-                  <IconButton onClick={onBack}>
-                    <Icon src={Icons.ArrowLeft} />
-                  </IconButton>
-                )}
+                {(onBack) => <GlassBackButton onClick={onBack} />}
               </BackRouteHandler>
             )}
           </Box>
@@ -753,9 +750,7 @@ export function Notifications() {
                       gap="200"
                     >
                       <Text>Sin notificaciones</Text>
-                      <Text size="T200">
-                        Aún no tienes notificaciones nuevas.
-                      </Text>
+                      <Text size="T200">Aún no tienes notificaciones nuevas.</Text>
                     </Box>
                   )}
 

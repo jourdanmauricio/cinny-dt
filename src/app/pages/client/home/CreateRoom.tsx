@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Icon, Icons, Scroll, IconButton } from 'folds';
+import { Box, Icon, Icons, Scroll } from 'folds';
 import {
   Page,
   PageContent,
@@ -12,6 +12,7 @@ import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
 import { BackRouteHandler } from '../../../components/BackRouteHandler';
 import { CreateRoomForm } from '../../../features/create-room';
 import { useRoomNavigate } from '../../../hooks/useRoomNavigate';
+import { GlassBackButton, GlassHeaderSurface } from '../../../components/dt-glass-header';
 
 export function HomeCreateRoom() {
   const screenSize = useScreenSizeContext();
@@ -21,15 +22,9 @@ export function HomeCreateRoom() {
   return (
     <Page>
       {screenSize === ScreenSize.Mobile && (
-        <PageHeader balance outlined={false}>
+        <PageHeader className={GlassHeaderSurface} outlined={false} balance>
           <Box grow="Yes" alignItems="Center" gap="200">
-            <BackRouteHandler>
-              {(onBack) => (
-                <IconButton onClick={onBack}>
-                  <Icon src={Icons.ArrowLeft} />
-                </IconButton>
-              )}
-            </BackRouteHandler>
+            <BackRouteHandler>{(onBack) => <GlassBackButton onClick={onBack} />}</BackRouteHandler>
           </Box>
         </PageHeader>
       )}

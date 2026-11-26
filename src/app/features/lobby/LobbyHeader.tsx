@@ -38,6 +38,7 @@ import { useOpenSpaceSettings } from '../../state/hooks/spaceSettings';
 import { useRoomCreators } from '../../hooks/useRoomCreators';
 import { useRoomPermissions } from '../../hooks/useRoomPermissions';
 import { InviteUserPrompt } from '../../components/invite-user-prompt';
+import { GlassBackButton } from '../../components/dt-glass-header';
 
 type LobbyMenuProps = {
   powerLevels: IPowerLevels;
@@ -164,11 +165,7 @@ export function LobbyHeader({ showProfile, powerLevels }: LobbyHeaderProps) {
           <>
             <Box shrink="No">
               <BackRouteHandler>
-                {(onBack) => (
-                  <IconButton fill="None" onClick={onBack}>
-                    <Icon src={Icons.ArrowLeft} />
-                  </IconButton>
-                )}
+                {(onBack) => <GlassBackButton onClick={onBack} />}
               </BackRouteHandler>
             </Box>
             <Box grow="Yes" justifyContent="Center">

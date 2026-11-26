@@ -1,18 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Avatar,
-  Box,
-  Icon,
-  IconButton,
-  Icons,
-  Input,
-  Scroll,
-  Spinner,
-  Text,
-  color,
-  config,
-} from 'folds';
+import { Avatar, Box, Icon, Icons, Input, Scroll, Spinner, Text, color, config } from 'folds';
 import { Page, PageContent, PageContentCenter, PageHeader } from '../../components/page';
 import { BackRouteHandler } from '../../components/BackRouteHandler';
 import { SequenceCard } from '../../components/sequence-card';
@@ -21,6 +9,7 @@ import { ScreenSize, useScreenSizeContext } from '../../hooks/useScreenSize';
 import { nameInitials } from '../../utils/common';
 import { getDirectRoomPath } from '../../pages/pathUtils';
 import { ArchivedDm, listArchivedDms, unarchiveAndJoin } from './archivedDms';
+import { GlassBackButton, GlassHeaderSurface } from '../../components/dt-glass-header';
 
 const APP_LABEL: Record<string, string> = { sugo: 'Sugo', contigo: 'Contigo' };
 const SEARCH_DEBOUNCE_MS = 400;
@@ -142,16 +131,12 @@ export function ArchivedDmsPage() {
 
   return (
     <Page>
-      <PageHeader balance>
+      <PageHeader className={GlassHeaderSurface} outlined={false} balance>
         <Box grow="Yes" gap="200">
           <Box grow="Yes" basis="No">
             {screenSize === ScreenSize.Mobile && (
               <BackRouteHandler>
-                {(onBack) => (
-                  <IconButton onClick={onBack}>
-                    <Icon src={Icons.ArrowLeft} />
-                  </IconButton>
-                )}
+                {(onBack) => <GlassBackButton onClick={onBack} />}
               </BackRouteHandler>
             )}
           </Box>

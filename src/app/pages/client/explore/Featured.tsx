@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Icon, IconButton, Icons, Scroll, Text } from 'folds';
+import { Box, Icon, Icons, Scroll, Text } from 'folds';
 import { useAtomValue } from 'jotai';
 import { useClientConfig } from '../../../hooks/useClientConfig';
 import { RoomCard, RoomCardGrid } from '../../../components/room-card';
@@ -18,6 +18,7 @@ import * as css from './style.css';
 import { useRoomNavigate } from '../../../hooks/useRoomNavigate';
 import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
 import { BackRouteHandler } from '../../../components/BackRouteHandler';
+import { GlassBackButton, GlassHeaderSurface } from '../../../components/dt-glass-header';
 
 export function FeaturedRooms() {
   const { featuredCommunities } = useClientConfig();
@@ -29,15 +30,9 @@ export function FeaturedRooms() {
   return (
     <Page>
       {screenSize === ScreenSize.Mobile && (
-        <PageHeader>
+        <PageHeader className={GlassHeaderSurface} outlined={false}>
           <Box shrink="No">
-            <BackRouteHandler>
-              {(onBack) => (
-                <IconButton onClick={onBack}>
-                  <Icon src={Icons.ArrowLeft} />
-                </IconButton>
-              )}
-            </BackRouteHandler>
+            <BackRouteHandler>{(onBack) => <GlassBackButton onClick={onBack} />}</BackRouteHandler>
           </Box>
         </PageHeader>
       )}

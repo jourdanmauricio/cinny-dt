@@ -476,7 +476,7 @@ export function Space() {
                     </Avatar>
                     <Box as="span" grow="Yes">
                       <Text as="span" size="Inherit" truncate>
-                        Message Search
+                        Buscar mensajes
                       </Text>
                     </Box>
                   </Box>

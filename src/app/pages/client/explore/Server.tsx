@@ -13,7 +13,6 @@ import {
   Button,
   Chip,
   Icon,
-  IconButton,
   Icons,
   Input,
   Line,
@@ -45,6 +44,7 @@ import { getMxIdServer } from '../../../utils/matrix';
 import { stopPropagation } from '../../../utils/keyboard';
 import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
 import { BackRouteHandler } from '../../../components/BackRouteHandler';
+import { GlassBackButton, GlassHeaderSurface } from '../../../components/dt-glass-header';
 
 const useServerSearchParams = (searchParams: URLSearchParams): ExploreServerPathSearchParams =>
   useMemo(
@@ -470,7 +470,7 @@ export function PublicRooms() {
 
   return (
     <Page>
-      <PageHeader balance>
+      <PageHeader className={GlassHeaderSurface} outlined={false} balance>
         {isSearch ? (
           <>
             <Box grow="Yes" basis="No">
@@ -498,11 +498,7 @@ export function PublicRooms() {
             <Box grow="Yes" basis="No">
               {screenSize === ScreenSize.Mobile && (
                 <BackRouteHandler>
-                  {(onBack) => (
-                    <IconButton onClick={onBack}>
-                      <Icon src={Icons.ArrowLeft} />
-                    </IconButton>
-                  )}
+                  {(onBack) => <GlassBackButton onClick={onBack} />}
                 </BackRouteHandler>
               )}
             </Box>

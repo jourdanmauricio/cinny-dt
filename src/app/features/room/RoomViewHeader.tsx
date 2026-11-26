@@ -1,5 +1,4 @@
-import React, { ComponentPropsWithoutRef, MouseEventHandler, forwardRef, useState } from 'react';
-import classNames from 'classnames';
+import React, { MouseEventHandler, forwardRef, useState } from 'react';
 import FocusTrap from 'focus-trap-react';
 import {
   Box,
@@ -8,7 +7,6 @@ import {
   Overlay,
   OverlayCenter,
   OverlayBackdrop,
-  IconButton,
   Icon,
   Icons,
   Tooltip,
@@ -79,7 +77,13 @@ import { RoomSettingsPage } from '../../state/roomSettings';
 import { useCallEmbed, useCallStart } from '../../hooks/useCallEmbed';
 import { useLivekitSupport } from '../../hooks/useLivekitSupport';
 import { webRTCSupported } from '../../utils/rtc';
-import { usePressEffect } from '../../components/dt-button';
+import {
+  GlassBackButton,
+  GlassHeaderButton,
+  GlassHeaderSurface,
+  HeaderCapsule,
+  HeaderPinBadge,
+} from '../../components/dt-glass-header';
 import { useRoomMarkedUnread } from '../../hooks/useMarkedUnread';
 import { ArchiveDmPrompt } from '../dt-archive/ArchiveDmPrompt';
 
@@ -382,23 +386,6 @@ const CallMenu = forwardRef<HTMLDivElement, CallMenuProps>(
   }
 );
 
-// DT (Req 4): botón redondo de vidrio del encabezado, con el efecto al tocar (crece 22 %)
-const HeaderGlassButton = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<typeof IconButton>>(
-  ({ className, disabled, ...props }, ref) => {
-    const pressProps = usePressEffect(disabled);
-    return (
-      <IconButton
-        fill="None"
-        className={classNames(css.HeaderGlassButton, className)}
-        disabled={disabled}
-        {...pressProps}
-        {...props}
-        ref={ref}
-      />
-    );
-  }
-);
-
 function CallButton() {
   const room = useRoom();
   const direct = useIsDirectRoom();
@@ -431,7 +418,7 @@ function CallButton() {
         }
       >
         {(triggerRef) => (
-          <HeaderGlassButton
+          <GlassHeaderButton
             variant="Surface"
             ref={triggerRef}
             onClick={handleOpenMenu}
@@ -447,7 +434,7 @@ function CallButton() {
             aria-pressed={!!menuAnchor}
           >
             <Icon size="400" src={Icons.VideoCamera} filled={!!menuAnchor} />
-          </HeaderGlassButton>
+          </GlassHeaderButton>
         )}
       </TooltipProvider>
       <PopOut
@@ -543,7 +530,7 @@ export function RoomViewHeader({ callView }: { callView?: boolean }) {
   return (
     <PageHeader
       // DT (Req 4): en la sala, translúcido, sin línea y flotando sobre el chat
-      className={callView ? ContainerColor({ variant: 'Surface' }) : css.HeaderFloating}
+      className={callView ? ContainerColor({ variant: 'Surface' }) : GlassHeaderSurface}
       outlined={callView ? undefined : false}
       balance={screenSize === ScreenSize.Mobile}
     >
@@ -552,13 +539,7 @@ export function RoomViewHeader({ callView }: { callView?: boolean }) {
           <BackRouteHandler>
             {(onBack) => (
               <Box shrink="No" alignItems="Center">
-                <HeaderGlassButton
-                  className={css.HeaderBackButton}
-                  onClick={onBack}
-                  aria-label="Volver"
-                >
-                  <Icon src={Icons.ChevronLeft} />
-                </HeaderGlassButton>
+                <GlassBackButton onClick={onBack} />
               </Box>
             )}
           </BackRouteHandler>
@@ -624,7 +605,7 @@ export function RoomViewHeader({ callView }: { callView?: boolean }) {
           </Box>
         </Box>
 
-        <Box shrink="No" alignItems="Center" className={css.HeaderCapsule}>
+        <Box shrink="No" alignItems="Center" className={HeaderCapsule}>
           {!encryptedRoom && (
             <TooltipProvider
               position="Bottom"
@@ -636,9 +617,9 @@ export function RoomViewHeader({ callView }: { callView?: boolean }) {
               }
             >
               {(triggerRef) => (
-                <HeaderGlassButton ref={triggerRef} onClick={handleSearchClick}>
+                <GlassHeaderButton ref={triggerRef} onClick={handleSearchClick}>
                   <Icon size="400" src={Icons.Search} />
-                </HeaderGlassButton>
+                </GlassHeaderButton>
               )}
             </TooltipProvider>
           )}
@@ -652,14 +633,14 @@ export function RoomViewHeader({ callView }: { callView?: boolean }) {
             }
           >
             {(triggerRef) => (
-              <HeaderGlassButton
+              <GlassHeaderButton
                 onClick={handleOpenPinMenu}
                 ref={triggerRef}
                 aria-pressed={!!pinMenuAnchor}
               >
                 {pinnedEvents.length > 0 && (
                   <Badge
-                    className={css.HeaderPinBadge}
+                    className={HeaderPinBadge}
                     variant="Secondary"
                     size="400"
                     fill="Solid"
@@ -671,7 +652,7 @@ export function RoomViewHeader({ callView }: { callView?: boolean }) {
                   </Badge>
                 )}
                 <Icon size="400" src={Icons.Pin} filled={!!pinMenuAnchor} />
-              </HeaderGlassButton>
+              </GlassHeaderButton>
             )}
           </TooltipProvider>
           <PopOut
@@ -707,13 +688,13 @@ export function RoomViewHeader({ callView }: { callView?: boolean }) {
             }
           >
             {(triggerRef) => (
-              <HeaderGlassButton
+              <GlassHeaderButton
                 onClick={handleOpenMenu}
                 ref={triggerRef}
                 aria-pressed={!!menuAnchor}
               >
                 <Icon size="400" src={Icons.HorizontalDots} filled={!!menuAnchor} />
-              </HeaderGlassButton>
+              </GlassHeaderButton>
             )}
           </TooltipProvider>
           <PopOut
