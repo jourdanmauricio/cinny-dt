@@ -51,6 +51,7 @@ import {
   getEventEdits,
   getMemberAvatarMxc,
   getMemberDisplayName,
+  isLargeRoom,
 } from '../../../utils/room';
 import {
   getCanonicalAliasOrRoomId,
@@ -1083,7 +1084,8 @@ export const Message = as<'div', MessageProps>(
                               </Text>
                             </MenuItem>
                           )}
-                          {!hideReadReceipts && (
+                          {/* DT (Nov-26 Req 1): sin "Leído por" en las salas grandes */}
+                          {!hideReadReceipts && !isLargeRoom(room) && (
                             <MessageReadReceiptItem
                               room={room}
                               eventId={mEvent.getId() ?? ''}
@@ -1251,7 +1253,8 @@ export const Event = as<'div', EventProps>(
                     >
                       <Menu {...props} ref={ref}>
                         <Box direction="Column" gap="100" className={css.MessageMenuGroup}>
-                          {!hideReadReceipts && (
+                          {/* DT (Nov-26 Req 1): sin "Leído por" en las salas grandes */}
+                          {!hideReadReceipts && !isLargeRoom(room) && (
                             <MessageReadReceiptItem
                               room={room}
                               eventId={mEvent.getId() ?? ''}

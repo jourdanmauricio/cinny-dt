@@ -79,6 +79,13 @@ export const isSpace = (room: Room | null): boolean => {
   return event.getContent().type === RoomType.Space;
 };
 
+// DT (Nov-26 Req 1): en las salas grandes (Anuncios, Material, Grupo) las lecturas se
+// mandan privadas y no se muestra "Leído por". Una lectura pública se le reparte a todas
+// las miembros de la sala; con miles, eso era la mayor parte de la sync inicial.
+export const LARGE_ROOM_MEMBERS = 100;
+export const isLargeRoom = (room: Room): boolean =>
+  room.getJoinedMemberCount() > LARGE_ROOM_MEMBERS;
+
 export const isRoom = (room: Room | null): boolean => {
   if (!room) return false;
   const event = getStateEvent(room, StateEvent.RoomCreate);

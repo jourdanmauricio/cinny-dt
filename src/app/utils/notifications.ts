@@ -1,4 +1,5 @@
 import { MatrixClient, ReceiptType } from 'matrix-js-sdk';
+import { isLargeRoom } from './room';
 
 export async function markAsRead(mx: MatrixClient, roomId: string, privateReceipt: boolean) {
   const room = mx.getRoom(roomId);
@@ -19,8 +20,10 @@ const timeline = room.getLiveTimeline().getEvents();
   const latestEvent = getLatestValidEvent();
   if (latestEvent === null) return;
 
+  // DT (Nov-26 Req 1): privada también en las salas grandes. El SDK toma la más
+  // reciente entre pública y privada, así que el punto de no leído no cambia.
   await mx.sendReadReceipt(
     latestEvent,
-    privateReceipt ? ReceiptType.ReadPrivate : ReceiptType.Read
+    privateReceipt || isLargeRoom(room) ? ReceiptType.ReadPrivate : ReceiptType.Read
   );
 }
