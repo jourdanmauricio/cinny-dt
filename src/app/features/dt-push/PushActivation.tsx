@@ -156,7 +156,8 @@ function ActivationBanner({ loading, onActivate, onDismiss }: ActivationBannerPr
         position: 'fixed',
         left: config.space.S300,
         right: config.space.S300,
-        bottom: config.space.S300,
+        // DT (Req 6): por encima de la barrita de inicio del iPhone
+        bottom: `calc(${config.space.S300} + env(safe-area-inset-bottom, 0px))`,
         zIndex: 50,
         maxWidth: 480,
         margin: '0 auto',
