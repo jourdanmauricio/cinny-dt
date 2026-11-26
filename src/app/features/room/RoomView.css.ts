@@ -27,6 +27,23 @@ export const RoomPattern = style({
 export const COMPOSER_HEIGHT_PROP = '--dt-composer-height';
 export const COMPOSER_HEIGHT = `var(${COMPOSER_HEIGHT_PROP}, 0px)`;
 
+// DT (Req 4): altura del encabezado flotante (la setea Room con un ResizeObserver). El
+// timeline la reserva arriba para que el primer mensaje no quede tapado.
+export const HEADER_HEIGHT_PROP = '--dt-header-height';
+export const HEADER_HEIGHT = `var(${HEADER_HEIGHT_PROP}, 0px)`;
+
+export const RoomWithFloatingHeader = style({
+  position: 'relative',
+});
+
+export const HeaderOverlay = style({
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  zIndex: 3,
+});
+
 export const TimelineArea = style({
   position: 'relative',
 });

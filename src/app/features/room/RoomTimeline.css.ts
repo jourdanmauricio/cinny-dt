@@ -1,6 +1,6 @@
 import { RecipeVariants, recipe } from '@vanilla-extract/recipes';
 import { DefaultReset, config } from 'folds';
-import { COMPOSER_HEIGHT } from './RoomView.css';
+import { COMPOSER_HEIGHT, HEADER_HEIGHT } from './RoomView.css';
 
 export const TimelineFloat = recipe({
   base: [
@@ -16,7 +16,7 @@ export const TimelineFloat = recipe({
   variants: {
     position: {
       Top: {
-        top: config.space.S400,
+        top: `calc(${config.space.S400} + ${HEADER_HEIGHT})`,
       },
       Bottom: {
         bottom: `calc(${config.space.S400} + ${COMPOSER_HEIGHT})`,

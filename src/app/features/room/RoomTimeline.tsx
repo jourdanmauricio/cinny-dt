@@ -97,6 +97,7 @@ import { markAsRead } from '../../utils/notifications';
 import { useDebounce } from '../../hooks/useDebounce';
 import { getResizeObserverEntry, useResizeObserver } from '../../hooks/useResizeObserver';
 import * as css from './RoomTimeline.css';
+import { HEADER_HEIGHT, HEADER_HEIGHT_PROP } from './RoomView.css';
 import { inSameDay, minuteDifference, timeDayMonthYear, today, yesterday } from '../../utils/time';
 import { createMentionElement, isEmptyEditor, moveCursor } from '../../components/editor';
 import {
@@ -130,6 +131,10 @@ import { useTheme } from '../../hooks/useTheme';
 import { useRoomCreatorsTag } from '../../hooks/useRoomCreatorsTag';
 import { usePowerLevelTags } from '../../hooks/usePowerLevelTags';
 import { useMissingMemberProfiles } from '../../hooks/useMissingMemberProfiles';
+
+// DT (Req 4): alto del encabezado flotante, leído de la variable CSS que setea Room
+const getFloatingHeaderHeight = (el: Element | null): number =>
+  el ? parseFloat(getComputedStyle(el).getPropertyValue(HEADER_HEIGHT_PROP)) || 0 : 0;
 
 const TimelineFloat = as<'div', css.TimelineFloatVariants>(
   ({ position, className, ...props }, ref) => (
@@ -869,6 +874,8 @@ export function RoomTimeline({
           behavior: 'instant',
           align: 'start',
           stopInView: true,
+          // DT (Req 4): que el primer no leído no quede debajo del encabezado flotante
+          offset: getFloatingHeaderHeight(scrollRef.current),
         });
       }
     }
@@ -1819,7 +1826,11 @@ export function RoomTimeline({
         <Box
           direction="Column"
           justifyContent="End"
-          style={{ minHeight: '100%', padding: `${config.space.S600} 0` }}
+          style={{
+            minHeight: '100%',
+            // DT (Req 4): arriba se reserva el alto del encabezado flotante
+            padding: `calc(${config.space.S600} + ${HEADER_HEIGHT}) 0 ${config.space.S600}`,
+          }}
         >
           {!canPaginateBack && rangeAtStart && getItems().length > 0 && (
             <div

@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useLayoutEffect, useRef } from 'react';
 import { Box, Line } from 'folds';
 import { useParams } from 'react-router-dom';
 import { isKeyHotkey } from 'is-hotkey';
@@ -18,6 +18,8 @@ import { callChatAtom } from '../../state/callEmbed';
 import { CallChatView } from './CallChatView';
 import { useCallEmbed } from '../../hooks/useCallEmbed';
 import { useCallMembers, useCallSession } from '../../hooks/useCall';
+import { useResizeObserver } from '../../hooks/useResizeObserver';
+import * as css from './RoomView.css';
 
 export function Room() {
   const { eventId } = useParams();
@@ -45,6 +47,20 @@ export function Room() {
     )
   );
 
+  // DT (Req 4): el encabezado flota sobre el chat; su altura queda como variable CSS
+  // para que el timeline la reserve arriba (cambia con el tema o la zona de la hora)
+  const roomAreaRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const syncHeaderHeight = useCallback(() => {
+    const height = headerRef.current?.offsetHeight ?? 0;
+    roomAreaRef.current?.style.setProperty(css.HEADER_HEIGHT_PROP, `${height}px`);
+  }, []);
+  useLayoutEffect(syncHeaderHeight);
+  useResizeObserver(
+    syncHeaderHeight,
+    useCallback(() => headerRef.current, [])
+  );
+
   const callView = callEmbed?.roomId === room.roomId || room.isCallRoom() || callMembers.length > 0;
 
   return (
@@ -59,8 +75,15 @@ export function Room() {
           </Box>
         )}
         {!callView && (
-          <Box grow="Yes" direction="Column">
-            <RoomViewHeader />
+          <Box
+            grow="Yes"
+            direction="Column"
+            className={css.RoomWithFloatingHeader}
+            ref={roomAreaRef}
+          >
+            <div ref={headerRef} className={css.HeaderOverlay}>
+              <RoomViewHeader />
+            </div>
             <Box grow="Yes">
               <RoomView eventId={eventId} />
             </Box>
