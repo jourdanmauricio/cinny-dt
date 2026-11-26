@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import FocusTrap from 'focus-trap-react';
 import {
   Box,
-  Button,
   Dialog,
   Header,
   Icon,
@@ -18,6 +17,7 @@ import {
 } from 'folds';
 import { useMatrixClient } from '../../hooks/useMatrixClient';
 import { stopPropagation } from '../../utils/keyboard';
+import { DtButton } from '../../components/dt-button';
 import {
   OPEN_ACTIVATION_EVENT,
   PERMISSION_NOT_GRANTED_MESSAGE,
@@ -123,18 +123,18 @@ function ActivationDialog({ status, initialError, onStatusChange, onClose }: Act
                 </Text>
               )}
               {canActivate ? (
-                <Button
+                <DtButton
                   variant="Primary"
                   onClick={handleActivate}
                   disabled={loading}
-                  before={loading ? <Spinner fill="Solid" variant="Primary" size="200" /> : undefined}
+                  before={loading ? <Spinner size="100" /> : undefined}
                 >
-                  <Text size="B400">{loading ? 'Activando...' : 'Activar'}</Text>
-                </Button>
+                  {loading ? 'Activando...' : 'Activar'}
+                </DtButton>
               ) : (
-                <Button variant="Secondary" fill="Soft" onClick={onClose}>
-                  <Text size="B400">Entendido</Text>
-                </Button>
+                <DtButton variant="Glass" onClick={onClose}>
+                  Entendido
+                </DtButton>
               )}
             </Box>
           </Dialog>
@@ -170,15 +170,16 @@ function ActivationBanner({ loading, onActivate, onDismiss }: ActivationBannerPr
       <Text size="T300" style={{ flexGrow: 1 }}>
         {ACTIVATE_TEXT}
       </Text>
-      <Button
+      <DtButton
+        variant="Primary"
         size="300"
-        radii="300"
+        style={{ flexShrink: 0 }}
         onClick={onActivate}
         disabled={loading}
-        before={loading ? <Spinner fill="Solid" variant="Primary" size="100" /> : undefined}
+        before={loading ? <Spinner size="100" /> : undefined}
       >
-        <Text size="B300">Activar</Text>
-      </Button>
+        Activar
+      </DtButton>
       <IconButton size="300" radii="300" onClick={onDismiss} aria-label="Cerrar aviso">
         <Icon size="100" src={Icons.Cross} />
       </IconButton>

@@ -1,7 +1,6 @@
 import React, { ReactNode, useCallback, useState } from 'react';
 import {
   Box,
-  Button,
   Icon,
   Icons,
   Modal,
@@ -36,6 +35,7 @@ import {
 } from '../../../utils/matrix';
 import { useMediaAuthentication } from '../../../hooks/useMediaAuthentication';
 import { ModalWide } from '../../../styles/Modal.css';
+import { DtButton } from '../../dt-button';
 
 const renderErrorButton = (retry: () => void, text: string) => (
   <TooltipProvider
@@ -48,20 +48,14 @@ const renderErrorButton = (retry: () => void, text: string) => (
     align="Center"
   >
     {(triggerRef) => (
-      <Button
+      <DtButton
         ref={triggerRef}
-        size="400"
         variant="Critical"
-        fill="Soft"
-        outlined
-        radii="300"
         onClick={retry}
         before={<Icon size="100" src={Icons.Warning} filled />}
       >
-        <Text size="B400" truncate>
-          {text}
-        </Text>
-      </Button>
+        {text}
+      </DtButton>
     )}
   </TooltipProvider>
 );
@@ -132,27 +126,22 @@ export function ReadTextFile({ body, mimeType, url, encInfo, renderViewer }: Rea
       {textState.status === AsyncStatus.Error ? (
         renderErrorButton(loadText, 'Abrir archivo')
       ) : (
-        <Button
-          variant="Secondary"
-          fill="Solid"
-          radii="300"
-          size="400"
+        <DtButton
+          variant="Primary"
           onClick={() =>
             textState.status === AsyncStatus.Success ? setTextViewer(true) : loadText()
           }
           disabled={textState.status === AsyncStatus.Loading}
           before={
             textState.status === AsyncStatus.Loading ? (
-              <Spinner fill="Solid" size="100" variant="Secondary" />
+              <Spinner size="100" />
             ) : (
               <Icon size="100" src={Icons.ArrowRight} filled />
             )
           }
         >
-          <Text size="B400" truncate>
-            Abrir archivo
-          </Text>
-        </Button>
+          Abrir archivo
+        </DtButton>
       )}
     </>
   );
@@ -218,25 +207,20 @@ export function ReadPdfFile({ body, mimeType, url, encInfo, renderViewer }: Read
       {pdfState.status === AsyncStatus.Error ? (
         renderErrorButton(loadPdf, 'Abrir PDF')
       ) : (
-        <Button
-          variant="Secondary"
-          fill="Solid"
-          radii="300"
-          size="400"
+        <DtButton
+          variant="Primary"
           onClick={() => (pdfState.status === AsyncStatus.Success ? setPdfViewer(true) : loadPdf())}
           disabled={pdfState.status === AsyncStatus.Loading}
           before={
             pdfState.status === AsyncStatus.Loading ? (
-              <Spinner fill="Solid" size="100" variant="Secondary" />
+              <Spinner size="100" />
             ) : (
               <Icon size="100" src={Icons.ArrowRight} filled />
             )
           }
         >
-          <Text size="B400" truncate>
-            Abrir PDF
-          </Text>
-        </Button>
+          Abrir PDF
+        </DtButton>
       )}
     </>
   );
@@ -270,11 +254,8 @@ export function DownloadFile({ body, mimeType, url, info, encInfo }: DownloadFil
   return downloadState.status === AsyncStatus.Error ? (
     renderErrorButton(download, `Reintentar descarga (${bytesToSize(info.size ?? 0)})`)
   ) : (
-    <Button
-      variant="Secondary"
-      fill="Soft"
-      radii="300"
-      size="400"
+    <DtButton
+      variant="Glass"
       onClick={() =>
         downloadState.status === AsyncStatus.Success
           ? FileSaver.saveAs(downloadState.data, body)
@@ -283,14 +264,14 @@ export function DownloadFile({ body, mimeType, url, info, encInfo }: DownloadFil
       disabled={downloadState.status === AsyncStatus.Loading}
       before={
         downloadState.status === AsyncStatus.Loading ? (
-          <Spinner fill="Soft" size="100" variant="Secondary" />
+          <Spinner size="100" />
         ) : (
           <Icon size="100" src={Icons.Download} filled />
         )
       }
     >
-      <Text size="B400" truncate>{`Descargar (${bytesToSize(info.size ?? 0)})`}</Text>
-    </Button>
+      Descargar <span style={{ fontWeight: 500 }}>({bytesToSize(info.size ?? 0)})</span>
+    </DtButton>
   );
 }
 
