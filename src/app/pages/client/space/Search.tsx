@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import React, { useRef } from 'react';
 import { Box, Icon, Icons, Text, Scroll } from 'folds';
 import { useAtomValue } from 'jotai';
@@ -11,7 +12,11 @@ import { roomToParentsAtom } from '../../../state/room/roomToParents';
 import { useMatrixClient } from '../../../hooks/useMatrixClient';
 import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
 import { BackRouteHandler } from '../../../components/BackRouteHandler';
-import { GlassBackButton, GlassHeaderSurface } from '../../../components/dt-glass-header';
+import {
+  GlassBackButton,
+  GlassHeaderSurface,
+  GlassHeaderTitleStart,
+} from '../../../components/dt-glass-header';
 
 export function SpaceSearch() {
   const mx = useMatrixClient();
@@ -29,7 +34,11 @@ export function SpaceSearch() {
 
   return (
     <Page>
-      <PageHeader className={GlassHeaderSurface} outlined={false} balance>
+      <PageHeader
+        className={classNames(GlassHeaderSurface, GlassHeaderTitleStart)}
+        outlined={false}
+        balance
+      >
         <Box grow="Yes" alignItems="Center" gap="200">
           <Box grow="Yes" basis="No">
             {screenSize === ScreenSize.Mobile && (

@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 /* eslint-disable react/destructuring-assignment */
 import React, { MouseEventHandler, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -97,7 +98,11 @@ import {
 } from '../../../hooks/useMemberPowerTag';
 import { useRoomCreatorsTag } from '../../../hooks/useRoomCreatorsTag';
 import { useRoomCreators } from '../../../hooks/useRoomCreators';
-import { GlassBackButton, GlassHeaderSurface } from '../../../components/dt-glass-header';
+import {
+  GlassBackButton,
+  GlassHeaderSurface,
+  GlassHeaderTitleStart,
+} from '../../../components/dt-glass-header';
 
 type RoomNotificationsGroup = {
   roomId: string;
@@ -637,7 +642,11 @@ export function Notifications() {
 
   return (
     <Page>
-      <PageHeader className={GlassHeaderSurface} outlined={false} balance>
+      <PageHeader
+        className={classNames(GlassHeaderSurface, GlassHeaderTitleStart)}
+        outlined={false}
+        balance
+      >
         <Box grow="Yes" gap="200">
           <Box grow="Yes" basis="No">
             {screenSize === ScreenSize.Mobile && (

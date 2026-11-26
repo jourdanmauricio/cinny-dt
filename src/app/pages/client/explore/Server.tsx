@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import React, {
   FormEventHandler,
   MouseEventHandler,
@@ -44,7 +45,11 @@ import { getMxIdServer } from '../../../utils/matrix';
 import { stopPropagation } from '../../../utils/keyboard';
 import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
 import { BackRouteHandler } from '../../../components/BackRouteHandler';
-import { GlassBackButton, GlassHeaderSurface } from '../../../components/dt-glass-header';
+import {
+  GlassBackButton,
+  GlassHeaderSurface,
+  GlassHeaderTitleStart,
+} from '../../../components/dt-glass-header';
 
 const useServerSearchParams = (searchParams: URLSearchParams): ExploreServerPathSearchParams =>
   useMemo(
@@ -470,7 +475,11 @@ export function PublicRooms() {
 
   return (
     <Page>
-      <PageHeader className={GlassHeaderSurface} outlined={false} balance>
+      <PageHeader
+        className={classNames(GlassHeaderSurface, GlassHeaderTitleStart)}
+        outlined={false}
+        balance
+      >
         {isSearch ? (
           <>
             <Box grow="Yes" basis="No">

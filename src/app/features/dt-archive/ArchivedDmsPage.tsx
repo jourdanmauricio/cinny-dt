@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Avatar, Box, Icon, Icons, Input, Scroll, Spinner, Text, color, config } from 'folds';
@@ -8,7 +9,8 @@ import { ScreenSize, useScreenSizeContext } from '../../hooks/useScreenSize';
 import { nameInitials } from '../../utils/common';
 import { getDirectRoomPath } from '../../pages/pathUtils';
 import { ArchivedDm, listArchivedDms, unarchiveAndJoin } from './archivedDms';
-import { GlassHeaderSurface } from '../../components/dt-glass-header';
+import { ArchiveBoxIcon } from './ArchivedTab';
+import { GlassHeaderSurface, GlassHeaderTitleStart } from '../../components/dt-glass-header';
 import { NAV_BAR_SPACE } from '../../components/sidebar';
 
 const APP_LABEL: Record<string, string> = { sugo: 'Sugo', contigo: 'Contigo' };
@@ -153,11 +155,15 @@ export function ArchivedDmsPage() {
           </Box>
         </PageHeader>
       ) : (
-        <PageHeader className={GlassHeaderSurface} outlined={false} balance>
+        <PageHeader
+          className={classNames(GlassHeaderSurface, GlassHeaderTitleStart)}
+          outlined={false}
+          balance
+        >
           <Box grow="Yes" gap="200">
             <Box grow="Yes" basis="No" />
             <Box alignItems="Center" gap="200">
-              <Icon size="400" src={Icons.Inbox} />
+              <ArchiveBoxIcon />
               <Text size="H3" truncate>
                 Archivados
               </Text>

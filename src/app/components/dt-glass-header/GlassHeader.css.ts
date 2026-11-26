@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 import { color, toRem } from 'folds';
 import { darkTheme } from '../../../colors.css';
 import { GlassEdge } from '../../styles/Glass.css';
@@ -145,4 +145,16 @@ export const HeaderPinBadge = style({
   top: toRem(-2),
   right: toRem(-2),
   pointerEvents: 'none',
+});
+
+// DT (Req 14): pantallas con el título centrado (búsqueda, notificaciones, Archivados…). En
+// tablet y computadora la cápsula de navegación flota en el centro de esta fila: el título
+// pasa a la izquierda (se oculta el espaciador de la izquierda, que ahí está vacío).
+export const GlassHeaderTitleStart = style({});
+globalStyle(`${GlassHeaderTitleStart} > * > *:first-child`, {
+  '@media': {
+    'screen and (min-width: 751px)': {
+      display: 'none',
+    },
+  },
 });

@@ -1,8 +1,8 @@
 import React from 'react';
 import classNames from 'classnames';
 import {
+  NAV_CAPSULE_ATTR,
   NavBar,
-  NavBarStrip,
   NavBarTop,
   NavLayout,
   NavLayoutProvider,
@@ -16,7 +16,12 @@ import { ArchivedTab } from '../../features/dt-archive/ArchivedTab';
 function GlassNavTabs({ layout }: { layout: NavLayout }) {
   return (
     <NavLayoutProvider value={layout}>
-      <nav className={classNames(NavBar, layout === 'top' && NavBarTop)} aria-label="Navegación">
+      <nav
+        className={classNames(NavBar, layout === 'top' && NavBarTop)}
+        aria-label="Navegación"
+        // La cápsula de arriba se marca para que los encabezados terminen antes de ella
+        {...(layout === 'top' ? { [NAV_CAPSULE_ATTR]: true } : {})}
+      >
         <HomeTab />
         <DirectTab />
         <ArchivedTab />
@@ -32,11 +37,7 @@ export function BottomNav() {
   return <GlassNavTabs layout="bottom" />;
 }
 
-// Req 14: cápsula centrada en una franja arriba, en tablet y computadora
+// Req 14: cápsula que flota arriba y centrada, en tablet y computadora
 export function TopNav() {
-  return (
-    <div className={NavBarStrip}>
-      <GlassNavTabs layout="top" />
-    </div>
-  );
+  return <GlassNavTabs layout="top" />;
 }

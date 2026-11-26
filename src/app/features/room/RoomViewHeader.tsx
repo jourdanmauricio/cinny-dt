@@ -1,4 +1,4 @@
-import React, { MouseEventHandler, forwardRef, useState } from 'react';
+import React, { MouseEventHandler, forwardRef, useRef, useState } from 'react';
 import FocusTrap from 'focus-trap-react';
 import {
   Box,
@@ -60,6 +60,7 @@ import { BackRouteHandler } from '../../components/BackRouteHandler';
 import { useMediaAuthentication } from '../../hooks/useMediaAuthentication';
 import { useRoomPinnedEvents } from '../../hooks/useRoomPinnedEvents';
 import { RoomPinMenu } from './room-pin-menu';
+import { useAvoidNavCapsule } from '../../components/sidebar';
 import { useOpenRoomSettings } from '../../state/hooks/roomSettings';
 import { RoomNotificationModeSwitcher } from '../../components/RoomNotificationSwitcher';
 import {
@@ -485,6 +486,8 @@ export function RoomViewHeader({ callView }: { callView?: boolean }) {
 
   const [menuAnchor, setMenuAnchor] = useState<RectCords>();
   const [pinMenuAnchor, setPinMenuAnchor] = useState<RectCords>();
+  const titleRef = useRef<HTMLDivElement>(null);
+  useAvoidNavCapsule(titleRef);
   const direct = useIsDirectRoom();
 
   const pinnedEvents = useRoomPinnedEvents(room);
@@ -544,7 +547,8 @@ export function RoomViewHeader({ callView }: { callView?: boolean }) {
             )}
           </BackRouteHandler>
         )}
-        <Box grow="Yes" alignItems="Center" gap="300">
+        {/* DT (Req 14): el nombre y la descripción terminan antes de la cápsula de navegación */}
+        <Box grow="Yes" alignItems="Center" gap="300" ref={titleRef} style={{ minWidth: 0 }}>
           {screenSize !== ScreenSize.Mobile && (
             <Avatar size="300">
               <RoomAvatar
@@ -605,7 +609,13 @@ export function RoomViewHeader({ callView }: { callView?: boolean }) {
           </Box>
         </Box>
 
-        <Box shrink="No" alignItems="Center" className={HeaderCapsule}>
+        <Box
+          shrink="No"
+          alignItems="Center"
+          className={HeaderCapsule}
+          // Pegada a la derecha aunque el nombre quede limitado por la cápsula de navegación
+          style={{ marginLeft: 'auto' }}
+        >
           {!encryptedRoom && (
             <TooltipProvider
               position="Bottom"

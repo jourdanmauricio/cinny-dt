@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -69,7 +70,11 @@ import { useIgnoredUsers } from '../../../hooks/useIgnoredUsers';
 import { useReportRoomSupported } from '../../../hooks/useReportRoomSupported';
 import { useSetting } from '../../../state/hooks/settings';
 import { settingsAtom } from '../../../state/settings';
-import { GlassBackButton, GlassHeaderSurface } from '../../../components/dt-glass-header';
+import {
+  GlassBackButton,
+  GlassHeaderSurface,
+  GlassHeaderTitleStart,
+} from '../../../components/dt-glass-header';
 
 const COMPACT_CARD_WIDTH = 548;
 
@@ -762,7 +767,11 @@ export function Invites() {
 
   return (
     <Page>
-      <PageHeader className={GlassHeaderSurface} outlined={false} balance>
+      <PageHeader
+        className={classNames(GlassHeaderSurface, GlassHeaderTitleStart)}
+        outlined={false}
+        balance
+      >
         <Box grow="Yes" gap="200">
           <Box grow="Yes" basis="No">
             {screenSize === ScreenSize.Mobile && (

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { SidebarAvatar, SidebarItem, SidebarItemTooltip } from '../../components/sidebar';
 import { ARCHIVED_DMS_PATH, isDtAdminSession } from './archivedDms';
 
-function ArchiveBoxIcon() {
+export function ArchiveBoxIcon() {
   return (
     <svg
       width="20"

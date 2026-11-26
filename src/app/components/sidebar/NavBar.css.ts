@@ -49,26 +49,24 @@ export const NavBar = style([
   },
 ]);
 
-// DT (Req 14): en tablet y computadora, la misma barra como cápsula centrada en una franja
-// arriba de toda la pantalla (la lista y la sala empiezan debajo)
-export const NavBarStrip = style({
-  display: 'flex',
-  justifyContent: 'center',
-  padding: `${toRem(12)} 0 ${toRem(8)}`,
-  flexShrink: 0,
-});
+// DT (Req 14): en tablet y computadora, la misma barra como cápsula que flota arriba y
+// centrada, en la fila de los encabezados (que miden 54 px), sin franja propia
+export const NAV_CAPSULE_ATTR = 'data-dt-nav-capsule';
 
 export const NavBarTop = style({
   selectors: {
     [`${NavBar}&`]: {
-      position: 'relative',
-      left: 'auto',
+      position: 'absolute',
+      top: toRem(4),
+      left: '50%',
       right: 'auto',
       bottom: 'auto',
-      height: toRem(56),
-      borderRadius: toRem(28),
-      gap: toRem(6),
-      padding: `0 ${toRem(8)}`,
+      transform: 'translateX(-50%)',
+      zIndex: 20,
+      height: toRem(46),
+      borderRadius: toRem(23),
+      gap: toRem(4),
+      padding: `0 ${toRem(4)}`,
       justifyContent: 'center',
       boxShadow: `${GLASS_SHADOW}, 0 6px 18px rgba(107, 61, 78, 0.10)`,
     },
@@ -181,12 +179,12 @@ globalStyle(`${NavBarBadge}${NavBarBadge} > *, ${NavBarMarkedBadge}${NavBarMarke
   boxShadow: '0 0 0 2px rgba(255, 255, 255, 0.8)',
 });
 
-// Cápsula de arriba: pestañas de 44 px y foto de 38 px
+// Cápsula de arriba: pestañas de 40 px y foto de 34 px (entra en la fila de 54 px)
 globalStyle(`${NavBarTop} ${NavBarItem}${NavBarItem}, ${NavBarTop} ${NavBarIcon}${NavBarIcon}`, {
-  width: toRem(44),
-  height: toRem(44),
+  width: toRem(40),
+  height: toRem(40),
 });
 globalStyle(`${NavBarTop} ${NavBarPhoto}${NavBarPhoto}`, {
-  width: toRem(38),
-  height: toRem(38),
+  width: toRem(34),
+  height: toRem(34),
 });

@@ -31,14 +31,12 @@ export function ClientLayout({ nav, bottomNav, children }: ClientLayoutProps) {
     );
   }
 
-  // DT (Req 14): en tablet y computadora, la franja con la cápsula arriba y el contenido
-  // debajo, a todo el ancho
+  // DT (Req 14): en tablet y computadora el contenido ocupa toda la pantalla y la cápsula
+  // flota arriba y centrada, en la fila de los encabezados
   return (
-    <Box grow="Yes" direction="Column">
+    <Box grow="Yes" style={{ position: 'relative' }}>
+      <Box grow="Yes">{children}</Box>
       {nav}
-      <Box grow="Yes" style={{ minHeight: 0 }}>
-        {children}
-      </Box>
     </Box>
   );
 }
