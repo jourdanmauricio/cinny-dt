@@ -11,3 +11,4 @@ devAssets
 public/config.local.json
 
 docs
+dist-local
