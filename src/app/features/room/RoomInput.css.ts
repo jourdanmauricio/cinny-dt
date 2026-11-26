@@ -1,35 +1,34 @@
 import { style } from '@vanilla-extract/css';
-import { color, config, toRem } from 'folds';
+import { toRem } from 'folds';
 import { Editor } from '../../components/editor/Editor.css';
 import { darkTheme } from '../../../colors.css';
+import {
+  GLASS_BAR_BLUR,
+  GLASS_BAR_FILL,
+  GLASS_BAR_FILL_DARK,
+  GLASS_SHADOW,
+  GLASS_SHADOW_DARK,
+  GlassEdge,
+} from '../../styles/Glass.css';
 
-// DT: efecto vidrio esmerilado en la barra de escritura flotante (los mensajes pasan desenfocados por detrás)
-const GLASS_BLUR = 'blur(14px) saturate(140%)';
-
-export const RoomInputGlass = style({
-  selectors: {
-    [`${Editor}&`]: {
-      // DT: forma de píldora (con una línea la barra mide ~48px: extremos completamente redondos)
-      borderRadius: toRem(24),
-      backgroundColor: [
-        color.SurfaceVariant.Container,
-        `color-mix(in srgb, ${color.SurfaceVariant.Container} 65%, transparent)`,
-      ],
-      backdropFilter: GLASS_BLUR,
-      WebkitBackdropFilter: GLASS_BLUR,
-      boxShadow: [
-        `inset 0 1px 0 0 rgba(255, 255, 255, 0.6)`,
-        `inset 0 0 0 ${config.borderWidth.B300} ${color.Primary.ContainerLine}`,
-        `0 4px 20px rgba(0, 0, 0, 0.1)`,
-      ].join(', '),
-    },
-    // En oscuro el ContainerLine de Primary es lavanda: se mantiene el borde neutro
-    [`${darkTheme} ${Editor}&`]: {
-      boxShadow: [
-        `inset 0 1px 0 0 rgba(255, 255, 255, 0.08)`,
-        `inset 0 0 0 ${config.borderWidth.B300} ${color.SurfaceVariant.ContainerLine}`,
-        `0 4px 20px rgba(0, 0, 0, 0.35)`,
-      ].join(', '),
+// DT (Req 5): barra de escribir flotante con el vidrio compartido; los mensajes pasan por
+// detrás apenas desenfocados
+export const RoomInputGlass = style([
+  GlassEdge,
+  {
+    selectors: {
+      [`${Editor}&`]: {
+        // Píldora: con una línea la barra mide ~48px (extremos completamente redondos)
+        borderRadius: toRem(24),
+        backgroundColor: GLASS_BAR_FILL,
+        backdropFilter: GLASS_BAR_BLUR,
+        WebkitBackdropFilter: GLASS_BAR_BLUR,
+        boxShadow: GLASS_SHADOW,
+      },
+      [`${darkTheme} ${Editor}&`]: {
+        backgroundColor: GLASS_BAR_FILL_DARK,
+        boxShadow: GLASS_SHADOW_DARK,
+      },
     },
   },
-});
+]);
