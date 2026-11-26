@@ -514,7 +514,7 @@ export const MessageDeleteItem = as<
         ref={ref}
       >
         <Text className={css.MessageMenuItemText} as="span" size="T300" truncate>
-          Delete
+          Eliminar
         </Text>
       </Button>
     </>
@@ -647,7 +647,7 @@ export const MessageReportItem = as<
         ref={ref}
       >
         <Text className={css.MessageMenuItemText} as="span" size="T300" truncate>
-          Report
+          Reportar
         </Text>
       </Button>
     </>
