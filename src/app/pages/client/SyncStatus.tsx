@@ -30,12 +30,12 @@ export function SyncStatus({ mx }: SyncStatusProps) {
     }, [])
   );
 
-  if (
-    (stateData.current === SyncState.Prepared ||
-      stateData.current === SyncState.Syncing ||
-      stateData.current === SyncState.Catchup) &&
-    stateData.previous !== SyncState.Syncing
-  ) {
+  // DT: "Conectando..." mientras lo que se ve puede no estar al día: Prepared desde
+  // los datos guardados (antes de hablar con el servidor) o Catchup al reconectar.
+  // Se va con el primer Syncing, que el SDK emite cuando responde un /sync real.
+  // Antes esperaba un segundo Syncing: la escucha en vivo, que tarda hasta 30 s si
+  // no llega nada nuevo, con las salas ya al día.
+  if (stateData.current === SyncState.Prepared || stateData.current === SyncState.Catchup) {
     return (
       <Box direction="Column" shrink="No">
         <Box
