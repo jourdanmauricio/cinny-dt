@@ -130,14 +130,15 @@ export const NavBarBadge = style({
   },
 });
 
-// Marca de "chat marcado como no leído" (DMs, admins): arriba a la izquierda, para no quedar
-// encima del contador
+// Marca de "chat marcado como pendiente" (DMs, admins): abajo a la derecha, dentro del
+// círculo de la pestaña, para no competir con el contador de arriba a la derecha
 export const NavBarMarkedBadge = style({
   selectors: {
     '&&': {
-      top: toRem(2),
-      left: toRem(0),
-      right: 'auto',
+      top: 'auto',
+      left: 'auto',
+      bottom: toRem(5),
+      right: toRem(5),
     },
   },
 });
