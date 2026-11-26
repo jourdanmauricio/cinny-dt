@@ -31,10 +31,24 @@ const isPushSupported = () =>
 
 export const isDtAdminSession = () => localStorage.getItem('dt_is_admin') === 'true';
 
+/**
+ * `navigator.serviceWorker.ready` no termina nunca si la página no tiene un service
+ * worker activo (por ejemplo, si no se pudo registrar): no falla, queda esperando.
+ * Con el límite, quien lo usa sigue de largo, y el cierre de sesión no se cuelga.
+ */
+const SW_READY_TIMEOUT_MS = 3000;
+const serviceWorkerReady = (): Promise<ServiceWorkerRegistration | null> =>
+  Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<null>((resolve) => {
+      setTimeout(() => resolve(null), SW_READY_TIMEOUT_MS);
+    }),
+  ]);
+
 export async function getPushSubscription(): Promise<PushSubscription | null> {
   if (!isPushSupported()) return null;
-  const registration = await navigator.serviceWorker.ready;
-  return registration.pushManager.getSubscription();
+  const registration = await serviceWorkerReady();
+  return registration ? registration.pushManager.getSubscription() : null;
 }
 
 export async function getPushStatus(): Promise<PushStatus> {
