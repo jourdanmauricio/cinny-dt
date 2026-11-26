@@ -73,13 +73,14 @@ export const RoomIntro = as<'div', RoomIntroProps>(({ room, ...props }, ref) => 
             {name}
           </Text>
           <Text size="T400" priority="400">
-            {typeof topic === 'string' ? topic : 'This is the beginning of conversation.'}
+            {typeof topic === 'string' ? topic : 'Este es el comienzo de la conversación.'}
           </Text>
           {creatorName && ts && (
             <Text size="T200" priority="300">
-              {'Created by '}
+              {/* DT (Nov-26 Req 7): textos en castellano, fijos como el resto de DT */}
+              {'Creada por '}
               <b>@{creatorName}</b>
-              {` on ${timeDayMonthYear(ts)} ${timeHourMinute(ts, hour24Clock)}`}
+              {` el ${timeDayMonthYear(ts)} a las ${timeHourMinute(ts, hour24Clock)}`}
             </Text>
           )}
         </Box>
@@ -102,7 +103,7 @@ export const RoomIntro = as<'div', RoomIntroProps>(({ room, ...props }, ref) => 
                 fill="Soft"
                 radii="300"
               >
-                <Text size="B300">Open Old Room</Text>
+                <Text size="B300">Abrir la sala anterior</Text>
               </Button>
             ) : (
               <Button
@@ -118,7 +119,7 @@ export const RoomIntro = as<'div', RoomIntroProps>(({ room, ...props }, ref) => 
                   ) : undefined
                 }
               >
-                <Text size="B300">Join Old Room</Text>
+                <Text size="B300">Unirse a la sala anterior</Text>
               </Button>
             ))}
         </Box>

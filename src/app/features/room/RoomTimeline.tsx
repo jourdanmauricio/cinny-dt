@@ -46,7 +46,6 @@ import {
 } from 'folds';
 import { isKeyHotkey } from 'is-hotkey';
 import { Opts as LinkifyOpts } from 'linkifyjs';
-import { useTranslation } from 'react-i18next';
 import { eventWithShortcode, factoryEventSentBy, getMxIdLocalPart } from '../../utils/matrix';
 import { useMatrixClient } from '../../hooks/useMatrixClient';
 import { useVirtualPaginator, ItemRange } from '../../hooks/useVirtualPaginator';
@@ -1091,7 +1090,6 @@ export function RoomTimeline({
     },
     [editor]
   );
-  const { t } = useTranslation();
 
   const renderMatrixEvent = useMatrixEventRenderer<
     [string, MatrixEvent, number, EventTimelineSet, boolean]
@@ -1454,7 +1452,8 @@ export function RoomTimeline({
                 <Box grow="Yes" direction="Column">
                   <Text size="T300" priority="300">
                     <b>{senderName}</b>
-                    {t('Organisms.RoomCommon.changed_room_name')}
+                    {/* DT (Nov-26 Req 7): avisos en castellano, fijos en el código */}
+                    {' cambió el nombre de la sala'}
                   </Text>
                 </Box>
               }
@@ -1497,7 +1496,7 @@ export function RoomTimeline({
                 <Box grow="Yes" direction="Column">
                   <Text size="T300" priority="300">
                     <b>{senderName}</b>
-                    {' changed room topic'}
+                    {' cambió la descripción de la sala'}
                   </Text>
                 </Box>
               }
@@ -1540,7 +1539,7 @@ export function RoomTimeline({
                 <Box grow="Yes" direction="Column">
                   <Text size="T300" priority="300">
                     <b>{senderName}</b>
-                    {' changed room avatar'}
+                    {' cambió la foto de la sala'}
                   </Text>
                 </Box>
               }
@@ -1591,7 +1590,7 @@ export function RoomTimeline({
                 <Box grow="Yes" direction="Column">
                   <Text size="T300" priority="300">
                     <b>{senderName}</b>
-                    {callJoined ? ' joined the call' : ' ended the call'}
+                    {callJoined ? ' se unió a la llamada' : ' terminó la llamada'}
                   </Text>
                 </Box>
               }
@@ -1636,9 +1635,8 @@ export function RoomTimeline({
               <Box grow="Yes" direction="Column">
                 <Text size="T300" priority="300">
                   <b>{senderName}</b>
-                  {' sent '}
+                  {' envió el evento de estado '}
                   <code className={customHtmlCss.Code}>{mEvent.getType()}</code>
-                  {' state event'}
                 </Text>
               </Box>
             }
@@ -1686,9 +1684,8 @@ export function RoomTimeline({
               <Box grow="Yes" direction="Column">
                 <Text size="T300" priority="300">
                   <b>{senderName}</b>
-                  {' sent '}
+                  {' envió el evento '}
                   <code className={customHtmlCss.Code}>{mEvent.getType()}</code>
-                  {' event'}
                 </Text>
               </Box>
             }

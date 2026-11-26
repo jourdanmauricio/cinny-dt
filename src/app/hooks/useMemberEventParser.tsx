@@ -33,6 +33,9 @@ export const useMemberEventParser = (): MemberEventParser => {
         : getMxIdLocalPart(userId);
 
     if (isMembershipChanged(mEvent)) {
+      // DT (Nov-26 Req 7): avisos en castellano, fijos en el código. Al traducirlos se
+      // corrigieron dos que Cinny tenía cruzados: cancelar una invitación decía
+      // "rejected X's join request" y rechazar una solicitud decía "revoked X's invite".
       if (content.membership === Membership.Invite) {
         if (prevContent.membership === Membership.Knock) {
           return {
@@ -40,9 +43,9 @@ export const useMemberEventParser = (): MemberEventParser => {
             body: (
               <>
                 <b>{senderName}</b>
-                {' accepted '}
+                {' aceptó la solicitud de '}
                 <b>{userName}</b>
-                {`'s join request `}
+                {' para unirse '}
                 {reason}
               </>
             ),
@@ -54,7 +57,7 @@ export const useMemberEventParser = (): MemberEventParser => {
           body: (
             <>
               <b>{senderName}</b>
-              {' invited '}
+              {' invitó a '}
               <b>{userName}</b> {reason}
             </>
           ),
@@ -67,7 +70,7 @@ export const useMemberEventParser = (): MemberEventParser => {
           body: (
             <>
               <b>{userName}</b>
-              {' request to join room '}
+              {' pidió unirse a la sala '}
               {reason}
             </>
           ),
@@ -80,7 +83,7 @@ export const useMemberEventParser = (): MemberEventParser => {
           body: (
             <>
               <b>{userName}</b>
-              {' joined the room'}
+              {' se unió a la sala'}
             </>
           ),
         };
@@ -94,16 +97,14 @@ export const useMemberEventParser = (): MemberEventParser => {
               senderId === userId ? (
                 <>
                   <b>{userName}</b>
-                  {' rejected the invitation '}
+                  {' rechazó la invitación '}
                   {reason}
                 </>
               ) : (
                 <>
                   <b>{senderName}</b>
-                  {' rejected '}
-                  <b>{userName}</b>
-                  {`'s join request `}
-                  {reason}
+                  {' canceló la invitación de '}
+                  <b>{userName}</b> {reason}
                 </>
               ),
           };
@@ -116,15 +117,15 @@ export const useMemberEventParser = (): MemberEventParser => {
               senderId === userId ? (
                 <>
                   <b>{userName}</b>
-                  {' revoked joined request '}
+                  {' retiró su solicitud para unirse '}
                   {reason}
                 </>
               ) : (
                 <>
                   <b>{senderName}</b>
-                  {' revoked '}
+                  {' rechazó la solicitud de '}
                   <b>{userName}</b>
-                  {`'s invite `}
+                  {' para unirse '}
                   {reason}
                 </>
               ),
@@ -137,7 +138,7 @@ export const useMemberEventParser = (): MemberEventParser => {
             body: (
               <>
                 <b>{senderName}</b>
-                {' unbanned '}
+                {' desbloqueó a '}
                 <b>{userName}</b> {reason}
               </>
             ),
@@ -150,13 +151,13 @@ export const useMemberEventParser = (): MemberEventParser => {
             senderId === userId ? (
               <>
                 <b>{userName}</b>
-                {' left the room '}
+                {' salió de la sala '}
                 {reason}
               </>
             ) : (
               <>
                 <b>{senderName}</b>
-                {' kicked '}
+                {' expulsó a '}
                 <b>{userName}</b> {reason}
               </>
             ),
@@ -169,7 +170,7 @@ export const useMemberEventParser = (): MemberEventParser => {
           body: (
             <>
               <b>{senderName}</b>
-              {' banned '}
+              {' bloqueó a '}
               <b>{userName}</b> {reason}
             </>
           ),
@@ -189,13 +190,13 @@ export const useMemberEventParser = (): MemberEventParser => {
           typeof content.displayname === 'string' ? (
             <>
               <b>{prevUserName}</b>
-              {' changed display name to '}
+              {' cambió su nombre a '}
               <b>{userName}</b>
             </>
           ) : (
             <>
               <b>{prevUserName}</b>
-              {' removed their display name '}
+              {' borró su nombre '}
             </>
           ),
       };
@@ -207,12 +208,12 @@ export const useMemberEventParser = (): MemberEventParser => {
           content.avatar_url && typeof content.avatar_url === 'string' ? (
             <>
               <b>{userName}</b>
-              {' changed their avatar'}
+              {' cambió su foto'}
             </>
           ) : (
             <>
               <b>{userName}</b>
-              {' removed their avatar '}
+              {' borró su foto '}
             </>
           ),
       };
