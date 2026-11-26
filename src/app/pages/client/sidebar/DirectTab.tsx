@@ -29,6 +29,8 @@ import {
   SidebarItemBadge,
   SidebarItemTooltip,
   useNavLayout,
+  navMenuPlacement,
+  isGlassNav,
   NavBarMarkedBadge,
 } from '../../../components/sidebar';
 import * as css from '../../../components/sidebar/Sidebar.css';
@@ -88,7 +90,7 @@ export function DirectTab() {
   const directUnread = useRoomsUnread(directs, roomToUnreadAtom);
   const hasMarkedUnread = useDirectsHasMarkedUnread(directs);
   const [menuAnchor, setMenuAnchor] = useState<RectCords>();
-  // DT (Req 13): en la barra de abajo el menú se abre hacia arriba
+  // DT (Req 13 y 14): en la barra de abajo el menú se abre hacia arriba; en la de arriba, hacia abajo
   const navLayout = useNavLayout();
 
   const directSelected = useDirectSelected();
@@ -135,7 +137,7 @@ export function DirectTab() {
         <div
           className={classNames(
             css.SidebarItemMarkedBadge,
-            navLayout === 'bar' && NavBarMarkedBadge
+            isGlassNav(navLayout) && NavBarMarkedBadge
           )}
         >
           <Badge size="200" variant="Secondary" fill="Solid" radii="Pill" />
@@ -144,8 +146,8 @@ export function DirectTab() {
       {menuAnchor && (
         <PopOut
           anchor={menuAnchor}
-          position={navLayout === 'bar' ? 'Top' : 'Right'}
-          align={navLayout === 'bar' ? 'Center' : 'Start'}
+          position={navMenuPlacement(navLayout).position}
+          align={navMenuPlacement(navLayout).align}
           content={
             <FocusTrap
               focusTrapOptions={{

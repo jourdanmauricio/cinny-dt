@@ -53,8 +53,7 @@ import { setAfterLoginRedirectPath } from './afterLoginRedirectPath';
 import { Room } from '../features/room';
 import { Lobby } from '../features/lobby';
 import { WelcomePage } from './client/WelcomePage';
-import { SidebarNav } from './client/SidebarNav';
-import { BottomNav } from './client/BottomNav';
+import { BottomNav, TopNav } from './client/GlassNav';
 import { PageRoot } from '../components/page';
 import { ScreenSize } from '../hooks/useScreenSize';
 import { MobileFriendlyPageNav, MobileFriendlyClientNav } from './MobileFriendly';
@@ -148,7 +147,7 @@ export const createRouter = (clientConfig: ClientConfig, screenSize: ScreenSize)
                     <ClientNonUIFeatures>
                       <CallEmbedProvider>
                         <ClientLayout
-                          nav={<SidebarNav />}
+                          nav={<TopNav />}
                           bottomNav={
                             <MobileFriendlyClientNav>
                               <BottomNav />

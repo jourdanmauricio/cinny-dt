@@ -49,6 +49,35 @@ export const NavBar = style([
   },
 ]);
 
+// DT (Req 14): en tablet y computadora, la misma barra como cápsula centrada en una franja
+// arriba de toda la pantalla (la lista y la sala empiezan debajo)
+export const NavBarStrip = style({
+  display: 'flex',
+  justifyContent: 'center',
+  padding: `${toRem(12)} 0 ${toRem(8)}`,
+  flexShrink: 0,
+});
+
+export const NavBarTop = style({
+  selectors: {
+    [`${NavBar}&`]: {
+      position: 'relative',
+      left: 'auto',
+      right: 'auto',
+      bottom: 'auto',
+      height: toRem(56),
+      borderRadius: toRem(28),
+      gap: toRem(6),
+      padding: `0 ${toRem(8)}`,
+      justifyContent: 'center',
+      boxShadow: `${GLASS_SHADOW}, 0 6px 18px rgba(107, 61, 78, 0.10)`,
+    },
+    [`${darkTheme} ${NavBar}&`]: {
+      boxShadow: GLASS_SHADOW_DARK,
+    },
+  },
+});
+
 // Pestaña: círculo de 46 px. La activa lleva un círculo de vidrio más claro detrás del ícono;
 // al tocar crece un 18 % y vuelve con rebote.
 export const NavBarItem = style({
@@ -150,4 +179,14 @@ globalStyle(`${NavBarBadge}${NavBarBadge} > *, ${NavBarMarkedBadge}${NavBarMarke
   backgroundColor: BAR_BADGE_COLOR,
   color: '#fff',
   boxShadow: '0 0 0 2px rgba(255, 255, 255, 0.8)',
+});
+
+// Cápsula de arriba: pestañas de 44 px y foto de 38 px
+globalStyle(`${NavBarTop} ${NavBarItem}${NavBarItem}, ${NavBarTop} ${NavBarIcon}${NavBarIcon}`, {
+  width: toRem(44),
+  height: toRem(44),
+});
+globalStyle(`${NavBarTop} ${NavBarPhoto}${NavBarPhoto}`, {
+  width: toRem(38),
+  height: toRem(38),
 });

@@ -3,7 +3,7 @@ import { as, Avatar, Text, Tooltip, TooltipProvider, toRem } from 'folds';
 import React, { ComponentProps, ReactNode, RefCallback } from 'react';
 import * as css from './Sidebar.css';
 import * as barCss from './NavBar.css';
-import { useNavLayout } from './navLayout';
+import { isGlassNav, useNavLayout } from './navLayout';
 import { usePressEffect } from '../dt-button';
 
 // DT (Req 13): en la barra de vidrio, círculo con la marca de activa y el efecto al tocar
@@ -11,7 +11,7 @@ export const SidebarItem = as<'div', css.SidebarItemVariants>(
   ({ as: AsSidebarAvatarBox = 'div', className, active, ...props }, ref) => {
     const layout = useNavLayout();
     const pressProps = usePressEffect();
-    if (layout === 'bar') {
+    if (isGlassNav(layout)) {
       return (
         <AsSidebarAvatarBox
           className={classNames(css.SidebarItem({ active }), barCss.NavBarItem, className)}
@@ -39,7 +39,7 @@ export const SidebarItemBadge = as<'div', css.SidebarItemBadgeVariants>(
       <AsSidebarBadgeBox
         className={classNames(
           css.SidebarItemBadge({ hasCount }),
-          layout === 'bar' && barCss.NavBarBadge,
+          isGlassNav(layout) && barCss.NavBarBadge,
           className
         )}
         {...props}
@@ -57,15 +57,15 @@ export function SidebarItemTooltip({
   children: (triggerRef: RefCallback<HTMLElement | SVGElement>) => ReactNode;
 }) {
   const layout = useNavLayout();
-  // En la barra de vidrio (celular) no hay tooltips
-  if (!tooltip || layout === 'bar') {
+  // En la barra de abajo (celular) no hay tooltips; en la cápsula de arriba, hacia abajo
+  if (!tooltip || layout === 'bottom') {
     return children(() => undefined);
   }
 
   return (
     <TooltipProvider
       delay={400}
-      position="Right"
+      position={layout === 'top' ? 'Bottom' : 'Right'}
       tooltip={
         <Tooltip style={{ maxWidth: toRem(280) }}>
           <Text size="H5">{tooltip}</Text>
@@ -80,7 +80,7 @@ export function SidebarItemTooltip({
 export const SidebarAvatar = as<'div', css.SidebarAvatarVariants & ComponentProps<typeof Avatar>>(
   ({ className, size, outlined, radii, ...props }, ref) => {
     const layout = useNavLayout();
-    if (layout === 'bar') {
+    if (isGlassNav(layout)) {
       // Los íconos van con borde en la barra lateral; la foto del perfil, sin borde
       return (
         <Avatar
