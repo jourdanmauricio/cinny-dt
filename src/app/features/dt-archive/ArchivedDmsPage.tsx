@@ -2,14 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Avatar, Box, Icon, Icons, Input, Scroll, Spinner, Text, color, config } from 'folds';
 import { Page, PageContent, PageContentCenter, PageHeader } from '../../components/page';
-import { BackRouteHandler } from '../../components/BackRouteHandler';
 import { SequenceCard } from '../../components/sequence-card';
 import { useMatrixClient } from '../../hooks/useMatrixClient';
 import { ScreenSize, useScreenSizeContext } from '../../hooks/useScreenSize';
 import { nameInitials } from '../../utils/common';
 import { getDirectRoomPath } from '../../pages/pathUtils';
 import { ArchivedDm, listArchivedDms, unarchiveAndJoin } from './archivedDms';
-import { GlassBackButton, GlassHeaderSurface } from '../../components/dt-glass-header';
+import { GlassHeaderSurface } from '../../components/dt-glass-header';
+import { NAV_BAR_SPACE } from '../../components/sidebar';
 
 const APP_LABEL: Record<string, string> = { sugo: 'Sugo', contigo: 'Contigo' };
 const SEARCH_DEBOUNCE_MS = 400;
@@ -131,24 +131,30 @@ export function ArchivedDmsPage() {
 
   return (
     <Page>
-      <PageHeader className={GlassHeaderSurface} outlined={false} balance>
-        <Box grow="Yes" gap="200">
-          <Box grow="Yes" basis="No">
-            {screenSize === ScreenSize.Mobile && (
-              <BackRouteHandler>
-                {(onBack) => <GlassBackButton onClick={onBack} />}
-              </BackRouteHandler>
-            )}
-          </Box>
-          <Box alignItems="Center" gap="200">
-            {screenSize !== ScreenSize.Mobile && <Icon size="400" src={Icons.Inbox} />}
+      {screenSize === ScreenSize.Mobile ? (
+        // DT (Req 13): en el celular Archivados es una pestaña de la barra de abajo: encabezado
+        // como el de las listas (Inicio, Mensajes), sin volver
+        <PageHeader outlined={false}>
+          <Box grow="Yes" alignItems="Center">
             <Text size="H3" truncate>
               Archivados
             </Text>
           </Box>
-          <Box grow="Yes" basis="No" />
-        </Box>
-      </PageHeader>
+        </PageHeader>
+      ) : (
+        <PageHeader className={GlassHeaderSurface} outlined={false} balance>
+          <Box grow="Yes" gap="200">
+            <Box grow="Yes" basis="No" />
+            <Box alignItems="Center" gap="200">
+              <Icon size="400" src={Icons.Inbox} />
+              <Text size="H3" truncate>
+                Archivados
+              </Text>
+            </Box>
+            <Box grow="Yes" basis="No" />
+          </Box>
+        </PageHeader>
+      )}
       <Box grow="Yes">
         <Scroll hideTrack visibility="Hover">
           <PageContent>
@@ -195,6 +201,8 @@ export function ArchivedDmsPage() {
                   </Box>
                 )}
                 <div ref={sentinelRef} style={{ height: 1 }} />
+                {/* DT (Req 13): espacio para que el último no quede debajo de la barra de abajo */}
+                <div style={{ height: NAV_BAR_SPACE, flexShrink: 0 }} aria-hidden />
               </Box>
             </PageContentCenter>
           </PageContent>
