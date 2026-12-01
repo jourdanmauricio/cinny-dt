@@ -79,6 +79,11 @@ const copyFiles = {
       dest: '',
     },
     {
+      // DT: imágenes del selector de app y del login (mismas que la web)
+      src: 'public/dt-auth',
+      dest: '',
+    },
+    {
       src: 'public/res/android',
       dest: 'public/',
     },

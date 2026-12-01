@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect } from 'react';
-import { Box, Scroll, Spinner, Text, color } from 'folds';
+import { Box, Scroll, Spinner, Text } from 'folds';
 import {
   Outlet,
   generatePath,
@@ -9,7 +9,8 @@ import {
   useParams,
 } from 'react-router-dom';
 
-import * as css from './styles.css';
+import * as dtCss from './dt/dtAuth.css';
+import { BrandHeader } from './dt/BrandHeader';
 import {
   clientAllowedServer,
   clientDefaultServer,
@@ -40,24 +41,26 @@ const currentAuthPath = (pathname: string): string => {
   return LOGIN_PATH;
 };
 
+// DT (01/12/2026): mientras conecta con el servidor del chat (un instante), el encabezado de
+// la marca y el estado, sobre el fondo rosa de las pantallas de entrada.
 function AuthLayoutLoading({ message }: { message: string }) {
   return (
-    <Box justifyContent="Center" alignItems="Center" gap="200">
-      <Spinner size="100" variant="Secondary" />
-      <Text align="Center" size="T300">
-        {message}
-      </Text>
-    </Box>
+    <div className={dtCss.AuthColumn}>
+      <BrandHeader size="md" />
+      <Box justifyContent="Center" alignItems="Center" gap="200" className={dtCss.Status}>
+        <Spinner size="100" variant="Secondary" />
+        <span>{message}</span>
+      </Box>
+    </div>
   );
 }
 
 function AuthLayoutError({ message }: { message: string }) {
   return (
-    <Box justifyContent="Center" alignItems="Center" gap="200">
-      <Text align="Center" style={{ color: color.Critical.Main }} size="T300">
-        {message}
-      </Text>
-    </Box>
+    <div className={dtCss.AuthColumn}>
+      <BrandHeader size="md" />
+      <p className={`${dtCss.Status} ${dtCss.StatusError}`}>{message}</p>
+    </div>
   );
 }
 
@@ -119,100 +122,68 @@ export function AuthLayout() {
     discoveryState.status === AsyncStatus.Success ? discoveryState.data.response : [];
 
   return (
+    // DT (01/12/2026): sin la tarjeta blanca: el selector y el login van directo sobre el
+    // fondo rosa, como en la web. Cada pantalla arma su propio encabezado.
     <Scroll variant="Background" visibility="Hover" size="300" hideTrack>
-      <Box
-        className={css.AuthLayout}
-        direction="Column"
-        alignItems="Center"
-        justifyContent="Center"
-        gap="400"
-      >
-        <Box direction="Column" className={css.AuthCard} style={{ color: '#3c4043' }}>
-          <div className={css.AuthHeader}>
-            <img src="/corona-dt.png" alt="" className={css.AuthCrown} />
-            <p className={css.AuthBrandTitle}>Agencia Dulce Terciopelo</p>
-          </div>
-          <Box className={css.AuthCardContent} direction="Column">
-            {/*  <Box direction="Column" gap="100">
-              <Text as="label" size="L400" priority="300">
-                Homeserver
-              </Text>
-              <ServerPicker
-                server={server}
-                serverList={clientConfig.homeserverList ?? []}
-                allowCustomServer={clientConfig.allowCustomHomeservers}
-                onServerChange={selectServer}
-              />
-            </Box> */}
-
-            {(clientConfig.allowCustomHomeservers ||
-              (clientConfig.homeserverList ?? []).length > 1) && (
-              <Box direction="Column" gap="100">
-                <Text as="label" size="L400" priority="300">
-                  Homeserver
-                </Text>
-                <ServerPicker
-                  server={server}
-                  serverList={clientConfig.homeserverList ?? []}
-                  allowCustomServer={clientConfig.allowCustomHomeservers}
-                  onServerChange={selectServer}
-                />
-              </Box>
-            )}
-
-            {discoveryState.status === AsyncStatus.Loading && (
-              <AuthLayoutLoading message="Looking for homeserver..." />
-            )}
-            {discoveryState.status === AsyncStatus.Error && (
-              <AuthLayoutError message="Failed to find homeserver." />
-            )}
-            {autoDiscoveryError?.action === AutoDiscoveryAction.FAIL_PROMPT && (
-              <AuthLayoutError
-                message={`Failed to connect. Homeserver configuration found with ${autoDiscoveryError.host} appears unusable.`}
-              />
-            )}
-            {autoDiscoveryError?.action === AutoDiscoveryAction.FAIL_ERROR && (
-              <AuthLayoutError message="Failed to connect. Homeserver configuration base_url appears invalid." />
-            )}
-            {discoveryState.status === AsyncStatus.Success && autoDiscoveryInfo && (
-              <AuthServerProvider value={discoveryState.data.serverName}>
-                <AutoDiscoveryInfoProvider value={autoDiscoveryInfo}>
-                  <SpecVersionsLoader
-                    baseUrl={autoDiscoveryInfo['m.homeserver'].base_url}
-                    fallback={() => (
-                      <AuthLayoutLoading
-                        message={`Connecting to ${autoDiscoveryInfo['m.homeserver'].base_url}`}
-                      />
-                    )}
-                    error={() => (
-                      <AuthLayoutError message="Failed to connect. Either homeserver is unavailable at this moment or does not exist." />
-                    )}
-                  >
-                    {(specVersions) => (
-                      <SpecVersionsProvider value={specVersions}>
-                        <AuthFlowsLoader
-                          fallback={() => (
-                            <AuthLayoutLoading message="Loading authentication flow..." />
-                          )}
-                          error={() => (
-                            <AuthLayoutError message="Failed to get authentication flow information." />
-                          )}
-                        >
-                          {(authFlows) => (
-                            <AuthFlowsProvider value={authFlows}>
-                              <Outlet />
-                            </AuthFlowsProvider>
-                          )}
-                        </AuthFlowsLoader>
-                      </SpecVersionsProvider>
-                    )}
-                  </SpecVersionsLoader>
-                </AutoDiscoveryInfoProvider>
-              </AuthServerProvider>
-            )}
+      <div className={dtCss.Page}>
+        {(clientConfig.allowCustomHomeservers ||
+          (clientConfig.homeserverList ?? []).length > 1) && (
+          <Box direction="Column" gap="100">
+            <Text as="label" size="L400" priority="300">
+              Homeserver
+            </Text>
+            <ServerPicker
+              server={server}
+              serverList={clientConfig.homeserverList ?? []}
+              allowCustomServer={clientConfig.allowCustomHomeservers}
+              onServerChange={selectServer}
+            />
           </Box>
-        </Box>
-      </Box>
+        )}
+
+        {discoveryState.status === AsyncStatus.Loading && (
+          <AuthLayoutLoading message="Conectando…" />
+        )}
+        {discoveryState.status === AsyncStatus.Error && (
+          <AuthLayoutError message="No se pudo conectar con el servidor del chat. Intentá de nuevo en unos minutos." />
+        )}
+        {autoDiscoveryError?.action === AutoDiscoveryAction.FAIL_PROMPT && (
+          <AuthLayoutError message="No se pudo conectar con el servidor del chat. Intentá de nuevo en unos minutos." />
+        )}
+        {autoDiscoveryError?.action === AutoDiscoveryAction.FAIL_ERROR && (
+          <AuthLayoutError message="No se pudo conectar con el servidor del chat. Intentá de nuevo en unos minutos." />
+        )}
+        {discoveryState.status === AsyncStatus.Success && autoDiscoveryInfo && (
+          <AuthServerProvider value={discoveryState.data.serverName}>
+            <AutoDiscoveryInfoProvider value={autoDiscoveryInfo}>
+              <SpecVersionsLoader
+                baseUrl={autoDiscoveryInfo['m.homeserver'].base_url}
+                fallback={() => <AuthLayoutLoading message="Conectando…" />}
+                error={() => (
+                  <AuthLayoutError message="El servidor del chat no responde en este momento. Intentá de nuevo en unos minutos." />
+                )}
+              >
+                {(specVersions) => (
+                  <SpecVersionsProvider value={specVersions}>
+                    <AuthFlowsLoader
+                      fallback={() => <AuthLayoutLoading message="Conectando…" />}
+                      error={() => (
+                        <AuthLayoutError message="El servidor del chat no responde en este momento. Intentá de nuevo en unos minutos." />
+                      )}
+                    >
+                      {(authFlows) => (
+                        <AuthFlowsProvider value={authFlows}>
+                          <Outlet />
+                        </AuthFlowsProvider>
+                      )}
+                    </AuthFlowsLoader>
+                  </SpecVersionsProvider>
+                )}
+              </SpecVersionsLoader>
+            </AutoDiscoveryInfoProvider>
+          </AuthServerProvider>
+        )}
+      </div>
     </Scroll>
   );
 }
