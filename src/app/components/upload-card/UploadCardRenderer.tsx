@@ -243,6 +243,7 @@ export function UploadCardRenderer({
       </UploadCard>
       {editing && editSrc && onEdit && (
         <DtImageEditor
+          portal
           src={editSrc}
           name={fileItem.originalFile.name}
           onClose={() => setEditing(false)}

@@ -2,6 +2,7 @@
 // goma (borra solo lo dibujado) y deshacer. Dos canvas superpuestos a la
 // resolución de salida: la foto abajo y el dibujo arriba; se unen al exportar.
 import React, { PointerEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Box, Button, Icon, IconButton, Icons, Spinner, Text, color, config } from 'folds';
 
 const COLORS = [
@@ -77,9 +78,16 @@ type DtImageEditorProps = {
   name: string;
   onDone: (file: File) => void;
   onClose: () => void;
+  /**
+   * Dibujar el editor directo en el body. Al subir hace falta: dentro del cuadro de mensajes,
+   * el encabezado de la sala (con la cápsula flotante) quedaba por encima y tapaba la barra
+   * de arriba, con "Listo" y "Deshacer". Desde el visor de imágenes no: el visor está en una
+   * trampa de foco que se cierra con un clic afuera, y el editor contaría como "afuera".
+   */
+  portal?: boolean;
 };
 
-export function DtImageEditor({ src, name, onDone, onClose }: DtImageEditorProps) {
+export function DtImageEditor({ src, name, onDone, onClose, portal }: DtImageEditorProps) {
   const baseRef = useRef<HTMLCanvasElement>(null);
   const drawRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<{ width: number; height: number }>();
@@ -231,7 +239,7 @@ export function DtImageEditor({ src, name, onDone, onClose }: DtImageEditorProps
     );
   };
 
-  return (
+  const editor = (
     <Box
       direction="Column"
       style={{
@@ -427,4 +435,5 @@ export function DtImageEditor({ src, name, onDone, onClose }: DtImageEditorProps
       )}
     </Box>
   );
+  return portal ? createPortal(editor, document.body) : editor;
 }
