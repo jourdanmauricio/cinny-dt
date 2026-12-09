@@ -75,6 +75,7 @@ import { CallStatusRenderer } from './CallStatusRenderer';
 import { CallEmbedProvider } from '../components/CallEmbedProvider';
 import { DtPushFeature } from '../features/dt-push/PushActivation';
 import { DtArchiveFeature } from '../features/dt-archive/DtArchiveFeature';
+import { DtWelcomeFeature } from '../features/dt-welcome/DtWelcomeFeature';
 import { ArchivedDmsPage } from '../features/dt-archive/ArchivedDmsPage';
 import { ARCHIVED_DMS_PATH } from '../features/dt-archive/archivedDms';
 
@@ -167,6 +168,7 @@ export const createRouter = (clientConfig: ClientConfig, screenSize: ScreenSize)
                       <AutoRestoreBackupOnVerification />
                       <DtPushFeature />
                       <DtArchiveFeature />
+                      <DtWelcomeFeature />
                     </ClientNonUIFeatures>
                   </ClientBindAtoms>
                 </ClientRoomsNotificationPreferences>
