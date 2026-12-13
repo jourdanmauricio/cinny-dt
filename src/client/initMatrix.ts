@@ -11,6 +11,7 @@ import { createClient, MatrixClient, IndexedDBStore, Filter } from 'matrix-js-sd
 import { clearNavToActivePathStore } from '../app/state/navToActivePath';
 import { pushSessionToSW } from '../sw-session';
 import { disablePush } from '../app/features/dt-push/pushNotifications';
+import { isDtAdminSession } from '../app/features/dt-archive/archivedDms';
 
 type Session = {
   baseUrl: string;
@@ -64,7 +65,18 @@ export const clearCacheAndReload = async (mx: MatrixClient) => {
   window.location.reload();
 };
 
+// DT: al salir, la usuaria pasa por la web para cerrar también su sesión de ahí (cookie de
+// otro subdominio, Cinny no la puede borrar) y la web la devuelve a este selector. Si no, la
+// web la seguía mandando al chat con su cuenta. Las admins no: su panel sigue abierto en la
+// otra pestaña y lo cierran desde ahí. Se lee antes de limpiar el localStorage.
+const leaveAfterLogout = (wasAdmin: boolean) => {
+  const webUrl = import.meta.env.VITE_DT_WEB_URL;
+  if (!wasAdmin && webUrl) window.location.replace(`${webUrl}/salir`);
+  else window.location.reload();
+};
+
 export const logoutClient = async (mx: MatrixClient) => {
+  const wasAdmin = isDtAdminSession();
   pushSessionToSW();
   // DT: baja de notificaciones de este dispositivo, antes de invalidar el token
   await disablePush(mx);
@@ -76,10 +88,11 @@ export const logoutClient = async (mx: MatrixClient) => {
   }
   await mx.clearStores();
   window.localStorage.clear();
-  window.location.reload();
+  leaveAfterLogout(wasAdmin);
 };
 
 export const clearLoginData = async () => {
+  const wasAdmin = isDtAdminSession();
   const dbs = await window.indexedDB.databases();
 
   dbs.forEach((idbInfo) => {
@@ -90,5 +103,5 @@ export const clearLoginData = async () => {
   });
 
   window.localStorage.clear();
-  window.location.reload();
+  leaveAfterLogout(wasAdmin);
 };
