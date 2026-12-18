@@ -259,12 +259,15 @@ type RoomNavItemProps = {
   showAvatar?: boolean;
   direct?: boolean;
   onDirectClick?: () => void;
+  // DT (Dic-26): filas grandes (salas de Inicio: son pocas y sobraba pantalla)
+  large?: boolean;
 };
 export function RoomNavItem({
   room,
   selected,
   showAvatar,
   direct,
+  large,
   notificationMode,
   linkPath,
   onDirectClick,
@@ -369,9 +372,19 @@ export function RoomNavItem({
         }}
       >
         <NavItemContent>
-          <Box as="span" grow="Yes" alignItems="Center" gap="200">
+          <Box
+            as="span"
+            grow="Yes"
+            alignItems="Center"
+            gap={large ? '300' : '200'}
+            style={large ? { paddingBlock: config.space.S200 } : undefined}
+          >
             <Box as="span" style={{ position: 'relative', lineHeight: 0, flexShrink: 0 }}>
-              <Avatar size="200" radii="400">
+              <Avatar
+                size="200"
+                radii="400"
+                style={large ? { width: toRem(56), height: toRem(56) } : undefined}
+              >
                 {showAvatar || avatarUrl ? (
                   <RoomAvatar
                     roomId={room.roomId}
@@ -384,7 +397,7 @@ export function RoomNavItem({
                         </Text>
                       ) : (
                         <RoomIcon
-                          size="100"
+                          size={large ? '400' : '100'}
                           joinRule={room.getJoinRule()}
                           roomType={room.getType()}
                         />
@@ -397,7 +410,7 @@ export function RoomNavItem({
                       opacity: unread ? config.opacity.P500 : config.opacity.P300,
                     }}
                     filled={selected}
-                    size="100"
+                    size={large ? '400' : '100'}
                     joinRule={room.getJoinRule()}
                     roomType={room.getType()}
                   />
@@ -431,11 +444,17 @@ export function RoomNavItem({
               direction="Column"
               style={dtSubtitle ? { paddingBlock: config.space.S100 } : undefined}
             >
-              <Text priority={unread ? '500' : '300'} as="span" size="Inherit" truncate>
+              <Text
+                priority={unread ? '500' : '300'}
+                as="span"
+                size={large ? 'T500' : 'Inherit'}
+                style={large ? { fontWeight: 500 } : undefined}
+                truncate
+              >
                 {roomName}
               </Text>
               {dtSubtitle && (
-                <Text as="span" size="T200" priority="300" truncate>
+                <Text as="span" size={large ? 'T300' : 'T200'} priority="300" truncate>
                   {dtSubtitle}
                 </Text>
               )}

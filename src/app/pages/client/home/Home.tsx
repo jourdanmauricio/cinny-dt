@@ -253,7 +253,7 @@ export function Home() {
   const virtualizer = useVirtualizer({
     count: sortedRooms.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => 50,
+    estimateSize: () => 80, // DT: filas grandes (RoomNavItem large)
     overscan: 10,
   });
 
@@ -376,6 +376,7 @@ export function Home() {
                       <RoomNavItem
                         room={room}
                         selected={selected}
+                        large
                         linkPath={getHomeRoomPath(getCanonicalAliasOrRoomId(mx, roomId))}
                         notificationMode={getRoomNotificationMode(
                           notificationPreferences,
