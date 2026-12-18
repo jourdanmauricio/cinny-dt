@@ -25,6 +25,7 @@ import {
   OverlayCenter,
   PopOut,
   RectCords,
+  Spinner,
   Text,
   config,
   toRem,
@@ -32,6 +33,7 @@ import {
 import { useVirtualizer } from '@tanstack/react-virtual';
 import FocusTrap from 'focus-trap-react';
 import { useNavigate } from 'react-router-dom';
+import { Membership } from '../../../../types/matrix/room';
 import { useMatrixClient } from '../../../hooks/useMatrixClient';
 import { factoryRoomIdByActivity } from '../../../utils/sort';
 import {
@@ -185,12 +187,25 @@ function DtNoAdminsNotice() {
   );
 }
 
+// DT (Dic-26): sala ya anotada en m.direct para esa persona, aunque todavía no tenga cargados
+// los miembros (getDMRoomFor mira los miembros). Solo salas donde sigo adentro o invitada.
+function getMDirectRoomFor(mx: ReturnType<typeof useMatrixClient>, userId: string) {
+  const roomIds: string[] = mx.getAccountData('m.direct' as any)?.getContent()?.[userId] ?? [];
+  return roomIds
+    .map((roomId) => mx.getRoom(roomId))
+    .find((room) => {
+      const membership = room?.getMyMembership();
+      return membership === Membership.Join || membership === Membership.Invite;
+    });
+}
+
 type DirectEmptyProps = {
   isAdmin: boolean;
   dtAdmins: DtAdmin[] | null;
   noAdminAvailable: boolean;
   myDmOff: boolean;
   onAdminClick: (admin: DtAdmin) => void;
+  creatingAdminId: string | null;
 };
 
 function DirectEmpty({
@@ -199,6 +214,7 @@ function DirectEmpty({
   noAdminAvailable,
   myDmOff,
   onAdminClick,
+  creatingAdminId,
 }: DirectEmptyProps) {
   const navigate = useNavigate();
 
@@ -228,6 +244,8 @@ function DirectEmpty({
                 <DtButton
                   key={admin.synapseUserId}
                   variant="Primary"
+                  disabled={creatingAdminId !== null}
+                  before={creatingAdminId === admin.synapseUserId && <Spinner size="200" />}
                   onClick={() => onAdminClick(admin)}
                 >
                   {admin.displayName}
@@ -294,25 +312,49 @@ export function Direct() {
   const [confirmAdmin, setConfirmAdmin] = useState<DtAdmin | null>(null);
   const [confirmRoomPath, setConfirmRoomPath] = useState<string | null>(null);
 
+  // DT (Dic-26): crear la sala tarda unos segundos y no se veía nada; si la chica volvía a
+  // tocar, la búsqueda todavía no encontraba la primera sala y se creaba un segundo chat con
+  // la misma admin. Ahora el botón muestra un spinner y no responde, y un segundo toque
+  // espera la misma creación en vez de empezar otra.
+  const [creatingAdminId, setCreatingAdminId] = useState<string | null>(null);
+  const pendingDmRef = useRef(new Map<string, Promise<string>>());
+
   const handleAdminClick = useCallback(
     async (admin: DtAdmin) => {
-      const existing = getDMRoomFor(mx, admin.synapseUserId);
+      const adminId = admin.synapseUserId;
+      const existing = getDMRoomFor(mx, adminId) ?? getMDirectRoomFor(mx, adminId);
       if (existing) {
         navigate(getDirectRoomPath(getCanonicalAliasOrRoomId(mx, existing.roomId)));
         return;
       }
 
-      const result = await mx.createRoom({
-        is_direct: true,
-        invite: [admin.synapseUserId],
-        visibility: 'private' as any,
-        preset: 'trusted_private_chat' as any,
-      });
-      // Wait for the m.direct echo before navigating, otherwise
-      // DirectRouteRoomProvider won't recognize the room yet and will
-      // bounce back to the Direct list.
-      await addRoomIdToMDirect(mx, result.room_id, admin.synapseUserId);
-      navigate(getDirectRoomPath(result.room_id));
+      let pending = pendingDmRef.current.get(adminId);
+      if (!pending) {
+        pending = (async () => {
+          const result = await mx.createRoom({
+            is_direct: true,
+            invite: [adminId],
+            visibility: 'private' as any,
+            preset: 'trusted_private_chat' as any,
+          });
+          // Wait for the m.direct echo before navigating, otherwise
+          // DirectRouteRoomProvider won't recognize the room yet and will
+          // bounce back to the Direct list.
+          await addRoomIdToMDirect(mx, result.room_id, adminId);
+          return result.room_id;
+        })();
+        pendingDmRef.current.set(adminId, pending);
+      }
+
+      setCreatingAdminId(adminId);
+      try {
+        navigate(getDirectRoomPath(await pending));
+      } catch {
+        // Falló la creación: se puede volver a intentar
+      } finally {
+        pendingDmRef.current.delete(adminId);
+        setCreatingAdminId(null);
+      }
     },
     [mx, navigate]
   );
@@ -383,6 +425,7 @@ export function Direct() {
           noAdminAvailable={noAdminAvailable}
           myDmOff={myDmOff}
           onAdminClick={setConfirmAdmin}
+          creatingAdminId={creatingAdminId}
         />
       ) : (
         <PageNavContent scrollRef={scrollRef}>
@@ -417,11 +460,18 @@ export function Direct() {
                 {noAdminAvailable && <DtNoAdminsNotice />}
                 {(dtAdmins ?? []).map((admin) => (
                   <NavItem key={admin.synapseUserId} variant="Background" radii="400">
-                    <NavButton onClick={() => setConfirmAdmin(admin)}>
+                    <NavButton
+                      disabled={creatingAdminId !== null}
+                      onClick={() => setConfirmAdmin(admin)}
+                    >
                       <NavItemContent>
                         <Box as="span" grow="Yes" alignItems="Center" gap="200">
                           <Avatar size="200" radii="400">
-                            <Icon src={Icons.Mention} size="100" />
+                            {creatingAdminId === admin.synapseUserId ? (
+                              <Spinner size="100" />
+                            ) : (
+                              <Icon src={Icons.Mention} size="100" />
+                            )}
                           </Avatar>
                           <Box as="span" grow="Yes">
                             <Text as="span" size="Inherit" truncate>
