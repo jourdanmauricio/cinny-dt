@@ -1,5 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css';
-import { toRem } from 'folds';
+import { color, toRem } from 'folds';
 import { darkTheme } from '../../../colors.css';
 import {
   GLASS_BAR_BLUR,
@@ -40,8 +40,10 @@ export const NavBar = style([
     WebkitBackdropFilter: GLASS_BAR_BLUR,
     boxShadow: GLASS_SHADOW,
     selectors: {
+      // En oscuro los íconos van claros: con 'inherit' tomaban un color oscuro y casi no se
+      // veían sobre el vidrio oscuro
       [`${darkTheme} &`]: {
-        color: 'inherit',
+        color: color.Surface.OnContainer,
         backgroundColor: GLASS_BAR_FILL_DARK,
         boxShadow: GLASS_SHADOW_DARK,
       },
