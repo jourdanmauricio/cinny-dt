@@ -61,21 +61,47 @@ export const PdfViewer = as<'div', PdfViewerProps>(
       }
     }, [pdfJSState, loadPdfDocument]);
 
+    // DT (Dic-26): al abrir, la página entra en el ancho de la pantalla (antes abría al 100% y en
+    // el teléfono quedaba cortada a los costados). En la computadora sigue al 100% si entra.
+    const [fitted, setFitted] = useState(false);
     useEffect(() => {
-      if (docState.status === AsyncStatus.Success) {
+      if (docState.status !== AsyncStatus.Success || fitted) return undefined;
+      let cancelled = false;
+      docState.data.getPage(1).then((page) => {
+        if (cancelled) return;
+        const available = (scrollRef.current?.clientWidth ?? 0) - 16;
+        const pageWidth = page.getViewport({ scale: 1 }).width;
+        if (available > 0 && pageWidth > available) {
+          setZoom(Math.max(0.1, available / pageWidth));
+        }
+        setFitted(true);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [docState, fitted, setZoom]);
+
+    useEffect(() => {
+      if (docState.status === AsyncStatus.Success && fitted) {
         const doc = docState.data;
-        if (pageNo < 0 || pageNo > doc.numPages) return;
+        if (pageNo < 0 || pageNo > doc.numPages) return undefined;
+        // DT: si cambia la página o el zoom antes de terminar, no se pega la página vieja
+        let cancelled = false;
         createPage(doc, pageNo, { scale: zoom }).then((canvas) => {
           const container = containerRef.current;
-          if (!container) return;
+          if (cancelled || !container) return;
           container.textContent = '';
           container.append(canvas);
           scrollRef.current?.scrollTo({
             top: 0,
           });
         });
+        return () => {
+          cancelled = true;
+        };
       }
-    }, [docState, pageNo, zoom]);
+      return undefined;
+    }, [docState, pageNo, zoom, fitted]);
 
     const handleDownload = () => {
       FileSaver.saveAs(src, name);

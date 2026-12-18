@@ -26,6 +26,9 @@ export const usePdfDocumentLoader = (pdfJS: typeof PdfJsDist | undefined, src: s
     }, [pdfJS, src])
   );
 
+// DT (Dic-26): iOS no dibuja canvas de más de ~16,7 millones de píxeles
+const MAX_CANVAS_PIXELS = 16_000_000;
+
 export const createPage = async (
   doc: PdfJsDist.PDFDocumentProxy,
   pNo: number,
@@ -38,12 +41,21 @@ export const createPage = async (
 
   if (!context) throw new Error('failed to render page.');
 
-  canvas.width = pageViewport.width;
-  canvas.height = pageViewport.height;
+  // DT (Dic-26): la página se dibuja a la resolución real de la pantalla (devicePixelRatio) y se
+  // muestra al tamaño lógico. Antes se dibujaba al tamaño lógico y en el iPhone (3x) se estiraba:
+  // se veía borroso.
+  const area = pageViewport.width * pageViewport.height;
+  const ratio = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_CANVAS_PIXELS / area));
+  const renderViewport = page.getViewport({ ...opts, scale: (opts.scale ?? 1) * ratio });
+
+  canvas.width = Math.floor(renderViewport.width);
+  canvas.height = Math.floor(renderViewport.height);
+  canvas.style.width = `${Math.floor(pageViewport.width)}px`;
+  canvas.style.height = `${Math.floor(pageViewport.height)}px`;
 
   page.render({
     canvasContext: context,
-    viewport: pageViewport,
+    viewport: renderViewport,
   });
 
   return canvas;
