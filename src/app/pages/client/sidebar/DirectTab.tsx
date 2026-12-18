@@ -140,7 +140,14 @@ export function DirectTab() {
             isGlassNav(navLayout) && NavBarMarkedBadge
           )}
         >
-          <Badge size="200" variant="Secondary" fill="Solid" radii="Pill" />
+          {/* DT (Dic-26): marca de pendiente en rosa, como los contadores (antes dorado) */}
+          <Badge
+            size="200"
+            variant="Secondary"
+            fill="Solid"
+            radii="Pill"
+            style={{ backgroundColor: '#E84A86', boxShadow: '0 0 0 1.5px #fff' }}
+          />
         </div>
       )}
       {menuAnchor && (
