@@ -13,7 +13,7 @@ import { RoomTimeline } from './RoomTimeline';
 import { RoomViewTyping } from './RoomViewTyping';
 import { RoomTombstone } from './RoomTombstone';
 import { RoomInput } from './RoomInput';
-import { RoomViewFollowing, RoomViewFollowingPlaceholder } from './RoomViewFollowing';
+import { RoomViewFollowing } from './RoomViewFollowing';
 import { Page } from '../../components/page';
 import { useKeyDown } from '../../hooks/useKeyDown';
 import { editableActiveElement } from '../../utils/dom';
@@ -170,6 +170,18 @@ export function RoomView({ eventId }: { eventId?: string }) {
               )}
             </>
           )}
+          {/* DT: la línea de "Leído por" va dentro de la capa flotante y transparente, y el
+              timeline llega hasta abajo de todo: los mensajes se ven pasar por debajo de la
+              barra de escritura (antes quedaba una franja lisa debajo). En las salas sin esa
+              línea solo queda un margen chico. */}
+          {hideActivity || !isDirect ? (
+            <div className={css.ComposerBottomGap} />
+          ) : (
+            <RoomViewFollowing
+              room={room}
+              style={{ backgroundColor: 'transparent', padding: `0 ${config.space.S200}` }}
+            />
+          )}
         </div>
         <RoomTimeline
           key={roomId}
@@ -180,13 +192,6 @@ export function RoomView({ eventId }: { eventId?: string }) {
           editor={editor}
         />
         <RoomViewTyping room={room} />
-      </Box>
-      <Box shrink="No" direction="Column">
-        {hideActivity || !isDirect ? (
-          <RoomViewFollowingPlaceholder />
-        ) : (
-          <RoomViewFollowing room={room} />
-        )}
       </Box>
     </Page>
   );

@@ -56,3 +56,8 @@ export const ComposerOverlay = style({
   zIndex: 2,
   padding: `0 ${config.space.S400}`,
 });
+
+// DT: margen debajo de la barra de escritura flotante; por ahí se ven pasar los mensajes.
+export const ComposerBottomGap = style({
+  height: config.space.S300,
+});
