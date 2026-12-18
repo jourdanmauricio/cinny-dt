@@ -12,19 +12,30 @@ const RIGHT = 'env(safe-area-inset-right, 0px)';
 const BOTTOM = 'env(safe-area-inset-bottom, 0px)';
 const LEFT = 'env(safe-area-inset-left, 0px)';
 
-// Franja de la hora: rosa de la marca (el mismo theme-color que usa Android en su barra de
-// estado), para que la hora en blanco se lea. El resto, el fondo de la app.
-const STATUS_BAR_COLOR = '#E8829F';
-
-// El color liso va debajo del degradado: Safari iOS (navegador) pinta la franja de la hora y
-// la de la barra de direcciones con el background-color de la página, y el degradado no cuenta
-// como color. Sin él quedaban blancas. En la app instalada el degradado lo sigue tapando.
+// Franja de la hora: el mismo rosa suave del fondo de la app (Dic-26; antes rosa fuerte #E8829F
+// para que la hora en blanco se leyera). iOS 26 elige solo el color de la hora según el fondo
+// (sale oscura). En iOS anteriores, con black-translucent, la hora sale blanca y sobre este
+// rosa se lee poco.
+// El color va como background-color: Safari iOS (navegador) pinta la franja de la hora y la de
+// la barra de direcciones con el background-color de la página.
 globalStyle('body', {
-  background: `linear-gradient(${STATUS_BAR_COLOR} 0 ${TOP}, ${color.Background.Container} ${TOP})`,
   backgroundColor: color.Background.Container,
 });
 globalStyle(`body${darkTheme}`, {
   background: color.Background.Container,
+});
+
+// iOS 26, app instalada: el sistema informa una altura igual a la pantalla menos la franja de
+// la hora, y abajo quedaba un hueco de ese alto (la barra de navegación quedaba alta). Si pasa,
+// fixIosStandaloneHeight pone la altura real de la pantalla en esta variable.
+export const APP_HEIGHT_PROP = '--dt-app-height';
+globalStyle('html, body, #root', {
+  height: `var(${APP_HEIGHT_PROP}, 100%)`,
+});
+// Las ventanas de folds (Overlay: position absolute, en #portalContainer) se miden contra el body
+// y no contra la altura que informa iOS.
+globalStyle('body', {
+  position: 'relative',
 });
 
 globalStyle('#root', {

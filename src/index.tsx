@@ -10,6 +10,7 @@ enableMapSet();
 
 import './index.css';
 import './app/styles/SafeArea.css';
+import { fixIosStandaloneHeight } from './app/utils/dtIosStandaloneHeight';
 
 import { trimTrailingSlash } from './app/utils/common';
 import App from './app/pages/App';
@@ -17,10 +18,17 @@ import App from './app/pages/App';
 // import i18n (needs to be bundled ;))
 import './app/i18n';
 import { pushSessionToSW } from './sw-session';
-import { clearPreviousSessionData, getFallbackSession, setFallbackSession } from './app/state/sessions';
+import {
+  clearPreviousSessionData,
+  getFallbackSession,
+  setFallbackSession,
+} from './app/state/sessions';
 import { capturePendingActivationFromUrl } from './app/features/dt-push/pushNotifications';
 
 document.body.classList.add(configClass, varsClass);
+
+// DT: hueco abajo en la app instalada de iOS 26
+fixIosStandaloneHeight();
 
 // DT: link de invitación a notificaciones abierto desde fuera de la app
 capturePendingActivationFromUrl();
