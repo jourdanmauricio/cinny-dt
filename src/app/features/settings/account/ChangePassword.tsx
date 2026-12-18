@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Box, Text, Icon, Icons, Input, Button, IconButton, Spinner, config } from 'folds';
+import { Box, Text, Icon, Icons, Input, IconButton, Spinner, config } from 'folds';
+import { DtButton } from '../../../components/dt-button';
 import { SequenceCard } from '../../../components/sequence-card';
 import { SequenceCardStyle } from '../styles.css';
 
@@ -203,17 +204,15 @@ export function ChangePassword() {
 
           {/* Save button */}
           <Box justifyContent="End">
-            <Button
-              size="400"
-              variant="Success"
-              fill="Solid"
-              radii="300"
+            {/* DT: botón rosa, como los de la web */}
+            <DtButton
+              variant="Primary"
               disabled={loading}
               onClick={handleSave}
+              before={loading && <Spinner size="200" />}
             >
-              {loading && <Spinner variant="Success" fill="Solid" size="300" />}
-              <Text size="B400">Guardar</Text>
-            </Button>
+              Guardar
+            </DtButton>
           </Box>
         </Box>
       </SequenceCard>

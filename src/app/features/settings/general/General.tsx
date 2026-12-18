@@ -29,6 +29,7 @@ import {
 } from 'folds';
 import { isKeyHotkey } from 'is-hotkey';
 import FocusTrap from 'focus-trap-react';
+import { DtButton } from '../../../components/dt-button';
 import { Page, PageContent, PageHeader } from '../../../components/page';
 import { SequenceCard } from '../../../components/sequence-card';
 import { useSetting } from '../../../state/hooks/settings';
@@ -95,18 +96,16 @@ function SelectTheme({ disabled }: { disabled?: boolean }) {
 
   return (
     <>
-      <Button
+      {/* DT: botón de vidrio, como los de la web */}
+      <DtButton
         size="300"
-        variant="Primary"
-        outlined
-        fill="Soft"
-        radii="300"
-        after={<Icon size="300" src={Icons.ChevronBottom} />}
+        variant="Glass"
+        after={<Icon size="100" src={Icons.ChevronBottom} />}
         onClick={disabled ? undefined : handleThemeMenu}
         aria-disabled={disabled}
       >
-        <Text size="T300">{themeNames[selectedTheme.id] ?? selectedTheme.id}</Text>
-      </Button>
+        {themeNames[selectedTheme.id] ?? selectedTheme.id}
+      </DtButton>
       <PopOut
         anchor={menuCords}
         offset={5}

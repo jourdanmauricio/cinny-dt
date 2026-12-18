@@ -37,10 +37,11 @@ export function usePressEffect(disabled?: boolean) {
 type DtButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
   css.DtButtonVariants & {
     before?: ReactNode;
+    after?: ReactNode;
   };
 
 export const DtButton = forwardRef<HTMLButtonElement, DtButtonProps>(
-  ({ variant, size, before, className, children, type = 'button', disabled, ...props }, ref) => {
+  ({ variant, size, before, after, className, children, type = 'button', disabled, ...props }, ref) => {
     const pressProps = usePressEffect(disabled);
     return (
       <button
@@ -54,6 +55,7 @@ export const DtButton = forwardRef<HTMLButtonElement, DtButtonProps>(
       >
         {before}
         {children !== undefined && <span className={css.DtButtonLabel()}>{children}</span>}
+        {after}
       </button>
     );
   }

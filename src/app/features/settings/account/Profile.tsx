@@ -7,6 +7,8 @@ import React, {
   useState,
 } from 'react';
 
+import { DtButton } from '../../../components/dt-button';
+
 const DT_API_URL = import.meta.env.VITE_DT_API_URL as string;
 import {
   Box,
@@ -115,17 +117,15 @@ function ProfileAvatar({ profile, userId }: ProfileProps) {
         </Box>
       ) : (
         <Box gap="200">
-          <Button
+          {/* DT: botón de vidrio, como los de la web */}
+          <DtButton
             onClick={() => pickFile('image/*')}
             size="300"
-            variant="Secondary"
-            fill="Soft"
-            outlined
-            radii="300"
+            variant="Glass"
             disabled={disableSetAvatar}
           >
-            <Text size="B300">Subir</Text>
-          </Button>
+            Subir
+          </DtButton>
           {avatarUrl && (
             <Button
               size="300"
@@ -315,18 +315,15 @@ function ProfileDisplayName({ profile, userId }: ProfileProps) {
               }
             />
           </Box>
-          <Button
-            size="400"
-            variant={hasChanges ? 'Success' : 'Secondary'}
-            fill={hasChanges ? 'Solid' : 'Soft'}
-            outlined
-            radii="300"
+          {/* DT: rosa cuando hay algo para guardar; vidrio mientras no */}
+          <DtButton
+            variant={hasChanges ? 'Primary' : 'Glass'}
             disabled={!hasChanges || changingDisplayName}
             type="submit"
+            before={changingDisplayName && <Spinner size="200" />}
           >
-            {changingDisplayName && <Spinner variant="Success" fill="Solid" size="300" />}
-            <Text size="B400">Guardar</Text>
-          </Button>
+            Guardar
+          </DtButton>
         </Box>
         {error && (
           <Text size="T300" style={{ color: 'var(--mx-danger)' }}>

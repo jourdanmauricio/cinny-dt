@@ -67,6 +67,7 @@ import {
 import { useDirectCreateSelected } from '../../../hooks/router/useDirectSelected';
 import { DtAdmin, isDtAdminDmOff, useDtAdmins } from '../../../state/dtAdmins';
 import { ARCHIVED_REASON } from '../../../features/dt-archive/archivedDms';
+import { DtButton } from '../../../components/dt-button';
 
 type DirectMenuProps = {
   requestClose: () => void;
@@ -223,16 +224,14 @@ function DirectEmpty({
           options={
             <Box direction="Column" gap="200">
               {(dtAdmins ?? []).map((admin) => (
-                <Button
+                // DT: botón rosa, como los de la web
+                <DtButton
                   key={admin.synapseUserId}
-                  variant="Secondary"
-                  size="300"
+                  variant="Primary"
                   onClick={() => onAdminClick(admin)}
                 >
-                  <Text size="B300" truncate>
-                    {admin.displayName}
-                  </Text>
-                </Button>
+                  {admin.displayName}
+                </DtButton>
               ))}
             </Box>
           }
@@ -526,7 +525,8 @@ export function Direct() {
                   por favor no abras un nuevo chat para evitar atrasos en las respuestas.
                 </Text>
                 <Box direction="Column" gap="200">
-                  <Button
+                  {/* DT: botones de la web (rosa y vidrio) */}
+                  <DtButton
                     variant="Primary"
                     onClick={() => {
                       if (confirmAdmin) handleAdminClick(confirmAdmin);
@@ -535,18 +535,17 @@ export function Direct() {
                       setConfirmRoomPath(null);
                     }}
                   >
-                    <Text size="B400">Entendido, continuar</Text>
-                  </Button>
-                  <Button
-                    variant="Secondary"
-                    fill="Soft"
+                    Entendido, continuar
+                  </DtButton>
+                  <DtButton
+                    variant="Glass"
                     onClick={() => {
                       setConfirmAdmin(null);
                       setConfirmRoomPath(null);
                     }}
                   >
-                    <Text size="B400">Cancelar</Text>
-                  </Button>
+                    Cancelar
+                  </DtButton>
                 </Box>
               </Box>
             </Dialog>
