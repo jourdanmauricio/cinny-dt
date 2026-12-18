@@ -123,17 +123,18 @@ const darkThemeData = {
     OnContainer: '#F2F2F2',
   },
 
+  // DT (Dic-26): antes lila. El rosa de la marca, aclarado para que se lea sobre el oscuro.
   Primary: {
-    Main: '#BDB6EC',
-    MainHover: '#B2AAE9',
-    MainActive: '#ADA3E8',
-    MainLine: '#A79DE6',
-    OnMain: '#2C2843',
-    Container: '#413C65',
-    ContainerHover: '#494370',
-    ContainerActive: '#50497B',
-    ContainerLine: '#575086',
-    OnContainer: '#E3E1F7',
+    Main: '#E8829F',
+    MainHover: '#EC94AD',
+    MainActive: '#EFA3B9',
+    MainLine: '#F2B2C4',
+    OnMain: '#3D1F28',
+    Container: '#5A2A3C',
+    ContainerHover: '#663046',
+    ContainerActive: '#72364F',
+    ContainerLine: '#7E3D58',
+    OnContainer: '#FBDDE9',
   },
 
   Secondary: {
@@ -231,17 +232,20 @@ export const dtLightTheme = createTheme(color, {
     ContainerLine: '#E8A8B8',
     OnContainer: '#6B3D4E',
   },
+  // DT (Dic-26): antes dorado/beige. Rosa y bordó de la marca: lo fuerte en bordó (para no
+  // confundirse con el rosa del Primary) y lo suave en un rosa más intenso que las tarjetas
+  // (SurfaceVariant #FAE4EA), para que los botones no se pierdan sobre ellas.
   Secondary: {
-    Main: '#C9A97A',
-    MainHover: '#B8935E',
-    MainActive: '#A8845A',
-    MainLine: '#9A7650',
+    Main: '#6B1F45',
+    MainHover: '#5A1A3A',
+    MainActive: '#4D1632',
+    MainLine: '#42122A',
     OnMain: '#FFFFFF',
-    Container: '#F5EDE0',
-    ContainerHover: '#EDE0CC',
-    ContainerActive: '#E4D2B8',
-    ContainerLine: '#DBC4A4',
-    OnContainer: '#5C3D1E',
+    Container: '#F6D3E0',
+    ContainerHover: '#F1C2D3',
+    ContainerActive: '#EBB1C6',
+    ContainerLine: '#E29AB5',
+    OnContainer: '#6B1F45',
   },
   Success: {
     Main: '#017343',
