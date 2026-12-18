@@ -441,7 +441,19 @@ export function RoomNavItem({
               )}
             </Box>
             {!optionsVisible && !unread && !selected && typingMember.length > 0 && (
-              <Badge size="300" variant="Secondary" fill="Soft" radii="Pill" outlined>
+              // DT (Dic-26): "escribiendo…" en rosa suave, como la marca de pendiente (antes dorado)
+              <Badge
+                size="300"
+                variant="Secondary"
+                fill="Soft"
+                radii="Pill"
+                outlined
+                style={{
+                  backgroundColor: 'rgba(232, 74, 134, 0.12)',
+                  borderColor: 'rgba(232, 74, 134, 0.45)',
+                  color: '#E84A86',
+                }}
+              >
                 <TypingIndicator size="300" disableAnimation />
               </Badge>
             )}
