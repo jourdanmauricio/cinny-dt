@@ -49,6 +49,17 @@ export const AuthColumn = style({
 globalStyle(`:where(${Page}) :where(p, h1, h2, h3, ul)`, { margin: 0, padding: 0 });
 globalStyle(`${Page} *`, { boxSizing: 'border-box' });
 
+// Safari iOS pinta la franja de la hora y la de la barra de direcciones con el background-color
+// del body. Antes de iniciar sesión el body tiene el tema claro original de Cinny (blanco), así
+// que en estas pantallas toma el rosa del medio del degradado de la página. Con el teléfono en
+// modo oscuro también: estas pantallas son siempre claras (`html` le gana a body.darkTheme).
+// En la app instalada, la franja de la hora sigue en el rosa de la marca, como en SafeArea.css.ts.
+const PAGE_PINK = '#FBDDE9';
+globalStyle(`html body:has(${Page})`, {
+  background: `linear-gradient(#E8829F 0 env(safe-area-inset-top, 0px), ${PAGE_PINK} env(safe-area-inset-top, 0px))`,
+  backgroundColor: PAGE_PINK,
+});
+
 /* ---------- Encabezado de marca ---------- */
 
 export const Brand = style({
