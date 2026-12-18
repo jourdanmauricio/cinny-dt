@@ -17,6 +17,7 @@ import {
   Spinner,
   Text,
   as,
+  color,
   config,
 } from 'folds';
 import { Editor, Transforms } from 'slate';
@@ -54,6 +55,8 @@ import { useMatrixClient } from '../../../hooks/useMatrixClient';
 import { getEditedEvent, getMentionContent, trimReplyFromFormattedBody } from '../../../utils/room';
 import { mobileOrTablet } from '../../../utils/user-agent';
 import { useComposingCheck } from '../../../hooks/useComposingCheck';
+import { LINKS_NOT_ALLOWED, hasLinkInMessage } from '../../../utils/dtLinks';
+import { isDtAdminSession } from '../../dt-archive/archivedDms';
 
 type MessageEditorProps = {
   roomId: string;
@@ -111,6 +114,11 @@ export const MessageEditor = as<'div', MessageEditorProps>(
         const [prevBody, prevCustomHtml, prevMentions] = getPrevBodyAndFormattedBody();
 
         if (plainText === '') return undefined;
+        // DT (Dic-26): tampoco se puede agregar un link al editar. Con error (no con undefined)
+        // el editor queda abierto con el texto y el aviso abajo.
+        if (!isDtAdminSession() && hasLinkInMessage(plainText, mx.getDomain() ?? '')) {
+          throw new Error(LINKS_NOT_ALLOWED);
+        }
         if (prevBody) {
           if (prevCustomHtml && trimReplyFromFormattedBody(prevCustomHtml) === customHtml) {
             return undefined;
@@ -262,6 +270,20 @@ export const MessageEditor = as<'div', MessageEditorProps>(
           onKeyUp={handleKeyUp}
           bottom={
             <>
+              {saveState.status === AsyncStatus.Error &&
+                saveState.error instanceof Error &&
+                saveState.error.message === LINKS_NOT_ALLOWED && (
+                  <Text
+                    size="T300"
+                    role="alert"
+                    style={{
+                      color: color.Critical.Main,
+                      padding: `0 ${config.space.S200} ${config.space.S200}`,
+                    }}
+                  >
+                    {LINKS_NOT_ALLOWED}
+                  </Text>
+                )}
               <Box
                 style={{ padding: config.space.S200, paddingTop: 0 }}
                 alignItems="End"

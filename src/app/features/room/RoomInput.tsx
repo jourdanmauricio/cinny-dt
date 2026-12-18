@@ -25,6 +25,7 @@ import {
   PopOut,
   Scroll,
   Text,
+  color,
   config,
   toRem,
 } from 'folds';
@@ -120,6 +121,7 @@ import { useComposingCheck } from '../../hooks/useComposingCheck';
 import { useMediaRecorder } from '../../hooks/useMediaRecorder';
 import * as css from './RoomInput.css';
 import { inviteBackArchivingAdmin, isDtAdminSession } from '../dt-archive/archivedDms';
+import { LINKS_NOT_ALLOWED, hasLinkInMessage } from '../../utils/dtLinks';
 
 interface RoomInputProps {
   editor: Editor;
@@ -164,6 +166,8 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
       legacyUsernameColor || direct ? colorMXID(replyUserID ?? '') : replyPowerColor;
 
     const [uploadBoard, setUploadBoard] = useState(true);
+    // DT (Dic-26): las chicas no pueden mandar links. Aviso arriba de la caja hasta que vuelve a escribir.
+    const [linkBlocked, setLinkBlocked] = useState(false);
     const [selectedFiles, setSelectedFiles] = useAtom(roomIdToUploadItemsAtomFamily(roomId));
     const uploadFamilyObserverAtom = createUploadFamilyObserverAtom(
       roomUploadAtomFamily,
@@ -362,8 +366,6 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
     };
 
     const submit = useCallback(() => {
-      uploadBoardHandlers.current?.handleSend();
-
       const commandName = getBeginCommand(editor);
       let plainText = toPlainText(editor.children, isMarkdown).trim();
       let customHtml = trimCustomHtml(
@@ -373,6 +375,16 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
           allowInlineMarkdown: isMarkdown,
         })
       );
+
+      // DT (Dic-26): con un link no sale nada (tampoco los adjuntos que esperan) y el texto queda
+      // para corregirlo. Un link hecho con el editor también está en el texto, como [texto](url).
+      if (!isDtAdminSession() && hasLinkInMessage(plainText, mx.getDomain() ?? '')) {
+        setLinkBlocked(true);
+        return;
+      }
+      setLinkBlocked(false);
+
+      uploadBoardHandlers.current?.handleSend();
       let msgType = MsgType.Text;
 
       if (commandName) {
@@ -487,6 +499,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
         if (!hideActivity) {
           sendTypingStatus(!isEmptyEditor(editor));
         }
+        if (!isKeyHotkey('enter', evt) && !isKeyHotkey('mod+enter', evt)) setLinkBlocked(false);
 
         const prevWordRange = getPrevWorldRange(editor);
         const query = prevWordRange
@@ -624,41 +637,55 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
           onChange={handleEditorChange}
           onPaste={handlePaste}
           top={
-            replyDraft && (
+            (linkBlocked || replyDraft) && (
               <div>
-                <Box
-                  alignItems="Center"
-                  gap="300"
-                  style={{ padding: `${config.space.S200} ${config.space.S300} 0` }}
-                >
-                  <IconButton
-                    onClick={() => setReplyDraft(undefined)}
-                    variant="SurfaceVariant"
-                    size="300"
-                    radii="Pill"
+                {linkBlocked && (
+                  <Text
+                    size="T300"
+                    role="alert"
+                    style={{
+                      color: color.Critical.Main,
+                      padding: `${config.space.S200} ${config.space.S300} 0`,
+                    }}
                   >
-                    <Icon src={Icons.Cross} size="50" />
-                  </IconButton>
-                  <Box direction="Row" gap="200" alignItems="Center">
-                    {replyDraft.relation?.rel_type === RelationType.Thread && <ThreadIndicator />}
-                    <ReplyLayout
-                      userColor={replyUsernameColor}
-                      username={
-                        <Text size="T300" truncate>
-                          <b>
-                            {getMemberDisplayName(room, replyDraft.userId) ??
-                              getMxIdLocalPart(replyDraft.userId) ??
-                              replyDraft.userId}
-                          </b>
-                        </Text>
-                      }
+                    {LINKS_NOT_ALLOWED}
+                  </Text>
+                )}
+                {replyDraft && (
+                  <Box
+                    alignItems="Center"
+                    gap="300"
+                    style={{ padding: `${config.space.S200} ${config.space.S300} 0` }}
+                  >
+                    <IconButton
+                      onClick={() => setReplyDraft(undefined)}
+                      variant="SurfaceVariant"
+                      size="300"
+                      radii="Pill"
                     >
-                      <Text size="T300" truncate>
-                        {trimReplyFromBody(replyDraft.body)}
-                      </Text>
-                    </ReplyLayout>
+                      <Icon src={Icons.Cross} size="50" />
+                    </IconButton>
+                    <Box direction="Row" gap="200" alignItems="Center">
+                      {replyDraft.relation?.rel_type === RelationType.Thread && <ThreadIndicator />}
+                      <ReplyLayout
+                        userColor={replyUsernameColor}
+                        username={
+                          <Text size="T300" truncate>
+                            <b>
+                              {getMemberDisplayName(room, replyDraft.userId) ??
+                                getMxIdLocalPart(replyDraft.userId) ??
+                                replyDraft.userId}
+                            </b>
+                          </Text>
+                        }
+                      >
+                        <Text size="T300" truncate>
+                          {trimReplyFromBody(replyDraft.body)}
+                        </Text>
+                      </ReplyLayout>
+                    </Box>
                   </Box>
-                </Box>
+                )}
               </div>
             )
           }
