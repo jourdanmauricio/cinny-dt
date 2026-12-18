@@ -16,8 +16,12 @@ const LEFT = 'env(safe-area-inset-left, 0px)';
 // estado), para que la hora en blanco se lea. El resto, el fondo de la app.
 const STATUS_BAR_COLOR = '#E8829F';
 
+// El color liso va debajo del degradado: Safari iOS (navegador) pinta la franja de la hora y
+// la de la barra de direcciones con el background-color de la página, y el degradado no cuenta
+// como color. Sin él quedaban blancas. En la app instalada el degradado lo sigue tapando.
 globalStyle('body', {
   background: `linear-gradient(${STATUS_BAR_COLOR} 0 ${TOP}, ${color.Background.Container} ${TOP})`,
+  backgroundColor: color.Background.Container,
 });
 globalStyle(`body${darkTheme}`, {
   background: color.Background.Container,
