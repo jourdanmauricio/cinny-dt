@@ -2,37 +2,65 @@
 // pasan. Misma lógica en tres lugares, que tienen que quedar iguales:
 //   dulce-terciopelo: apps/api/src/support/links.ts y apps/web/src/lib/links.ts
 //   cinny-dt:         src/app/utils/dtLinks.ts
-// (dt-api no puede importar @repo/shared y Cinny es otro repo.)
+// (dt-api no puede importar @repo/shared y Cinny es otro repo.) Los casos de prueba están en
+// apps/api/src/support/links.spec.ts.
 //
-// Cuenta como link:
-// - http://, https:// o www.
-// - un dominio con una terminación que casi no aparece al escribir en castellano
-//   (instagram.com, bit.ly, onlyfans.com, algo.com.ar)
-// - cualquier dominio seguido de una ruta (wa.me/549…, t.me/ana, linktr.ee/ana)
-// Terminaciones como .me, .es, .co o .ve no van solas en la lista: "Hola.me llamo" o
-// "Bueno.es que" (sin espacio después del punto) no son links.
+// Detecta linkifyjs, la librería con la que Cinny vuelve clickeables los links: conoce todas
+// las terminaciones oficiales (.com, .co, .xyz…) y separa los emails. Lo que se bloquea es lo
+// que el chat mostraría como link.
+//
+// Única excepción: hay terminaciones que son palabras del castellano, y "Hola.me llamo" o
+// "Bueno.es que" (sin espacio después del punto) no son links. Pasan si no tienen http, ni
+// www., ni una ruta: https://algo.me, www.algo.es o wa.me/549… se siguen bloqueando. También
+// pasa si la palabra sigue después: en "Gracias.Comí", linkifyjs ve "Gracias.Com".
+import { find } from 'linkifyjs';
 
-const SAFE_TLDS =
-  'com|net|org|info|biz|io|ly|gl|gg|xyz|app|link|site|online|store|shop|live|club|top|tv|bio|' +
-  'page|vip|fans|chat|social|digital|lat|ar|mx|cl|pe|uy|bo|ec|py|br|ru|us|uk|ee';
-// Después de la terminación: fin, espacio, puntuación o ruta. Una letra (con tilde o no)
-// significa que la palabra sigue: "Gracias.Comí" no es un link.
-const END = `(?=$|[\\s/?#:)\\]}>,!.;'"¡¿])`;
-const START = '(?:^|[^a-z0-9.@-])';
-const NAME = '[a-z0-9-]+(?:\\.[a-z0-9-]+)*';
-
-const SCHEME = /(?:https?|ftp):\/\/|(?:^|[^a-z0-9])www\.[a-z0-9-]/i;
-const DOMAIN = new RegExp(`${START}${NAME}\\.(?:${SAFE_TLDS})${END}`, 'i');
-const DOMAIN_WITH_PATH = new RegExp(`${START}${NAME}\\.[a-z]{2,}\\/\\S`, 'i');
-// Un email no es un link. Va antes de buscar dominios, para que gmail.com no cuente.
-const EMAIL = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
+const SPANISH_WORDS = new Set([
+  'al',
+  'de',
+  'do',
+  'el',
+  'en',
+  'es',
+  'ha',
+  'he',
+  'la',
+  'le',
+  'lo',
+  'ma',
+  'me',
+  'mi',
+  'ni',
+  'no',
+  'pa',
+  're',
+  'se',
+  'si',
+  'su',
+  'te',
+  'tu',
+  'un',
+  'uy',
+  'va',
+  've',
+  'vi',
+  'ya',
+  'yo',
+]);
+const SCHEME_OR_WWW = /^(?:[a-z][a-z0-9+.-]*:\/\/|www\.)/i;
+const LETTER = /\p{L}/u;
 
 export const LINKS_NOT_ALLOWED = 'No se pueden enviar links en el chat.';
 
 export function hasLink(text: string): boolean {
-  if (SCHEME.test(text)) return true;
-  const withoutEmails = text.replace(EMAIL, ' ');
-  return DOMAIN.test(withoutEmails) || DOMAIN_WITH_PATH.test(withoutEmails);
+  return find(text, 'url').some((link) => {
+    if (LETTER.test(text.charAt(link.end))) return false;
+    if (SCHEME_OR_WWW.test(link.value)) return true;
+    const [host, ...rest] = link.value.split(/(?=[/?#:])/);
+    if (rest.join('').length > 1) return true; // ruta, consulta o puerto: wa.me/549…
+    const tld = host.slice(host.lastIndexOf('.') + 1).toLowerCase();
+    return !SPANISH_WORDS.has(tld);
+  });
 }
 
 // ---- Solo en Cinny ----
