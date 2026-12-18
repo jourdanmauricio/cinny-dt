@@ -48,7 +48,8 @@ import { Home, HomeRouteRoomProvider, HomeSearch } from './client/home';
 import { Direct, DirectCreate, DirectRouteRoomProvider } from './client/direct';
 import { RouteSpaceProvider, Space, SpaceRouteRoomProvider, SpaceSearch } from './client/space';
 import { Explore, FeaturedRooms, PublicRooms } from './client/explore';
-import { Notifications, Inbox, Invites } from './client/inbox';
+import { Notifications, Invites } from './client/inbox';
+import { InboxMobileRedirect } from './client/inbox/InboxMobileRedirect';
 import { setAfterLoginRedirectPath } from './afterLoginRedirectPath';
 import { Room } from '../features/room';
 import { Lobby } from '../features/lobby';
@@ -305,28 +306,30 @@ export const createRouter = (clientConfig: ClientConfig, screenSize: ScreenSize)
             </PageRoot>
           }
         />
+        {/* DT: la Bandeja de entrada solo tenía "Notificaciones" (Invitaciones está oculto):
+            la campana abre las notificaciones directo, sin la lista. En el celular se muestran
+            en /inbox/ mismo, así queda la barra de abajo como en las otras pestañas. */}
         <Route
           path={INBOX_PATH}
           element={
-            <PageRoot
-              nav={
-                <MobileFriendlyPageNav path={INBOX_PATH}>
-                  <Inbox />
-                </MobileFriendlyPageNav>
-              }
-            >
+            <PageRoot nav={null}>
               <Outlet />
             </PageRoot>
           }
         >
-          {mobile ? null : (
+          {mobile ? (
+            <Route index element={<Notifications />} />
+          ) : (
             <Route
               index
               loader={() => redirect(getInboxNotificationsPath())}
               element={<WelcomePage />}
             />
           )}
-          <Route path={_NOTIFICATIONS_PATH} element={<Notifications />} />
+          <Route
+            path={_NOTIFICATIONS_PATH}
+            element={mobile ? <InboxMobileRedirect /> : <Notifications />}
+          />
           <Route path={_INVITES_PATH} element={<Invites />} />
         </Route>
       </Route>

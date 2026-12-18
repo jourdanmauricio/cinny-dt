@@ -84,7 +84,6 @@ import { EncryptedContent } from '../../../features/room/message';
 import { useMentionClickHandler } from '../../../hooks/useMentionClickHandler';
 import { useSpoilerClickHandler } from '../../../hooks/useSpoilerClickHandler';
 import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
-import { BackRouteHandler } from '../../../components/BackRouteHandler';
 import { useMediaAuthentication } from '../../../hooks/useMediaAuthentication';
 import { allRoomsAtom } from '../../../state/room-list/roomList';
 import { usePowerLevels } from '../../../hooks/usePowerLevels';
@@ -100,11 +99,7 @@ import {
 } from '../../../hooks/useMemberPowerTag';
 import { useRoomCreatorsTag } from '../../../hooks/useRoomCreatorsTag';
 import { useRoomCreators } from '../../../hooks/useRoomCreators';
-import {
-  GlassBackButton,
-  GlassHeaderSurface,
-  GlassHeaderTitleStart,
-} from '../../../components/dt-glass-header';
+import { GlassHeaderSurface, GlassHeaderTitleStart } from '../../../components/dt-glass-header';
 
 type RoomNotificationsGroup = {
   roomId: string;
@@ -664,13 +659,8 @@ export function Notifications() {
         balance
       >
         <Box grow="Yes" gap="200">
-          <Box grow="Yes" basis="No">
-            {screenSize === ScreenSize.Mobile && (
-              <BackRouteHandler>
-                {(onBack) => <GlassBackButton onClick={onBack} />}
-              </BackRouteHandler>
-            )}
-          </Box>
+          {/* DT: sin flecha de volver; es una pestaña principal (la campana) */}
+          <Box grow="Yes" basis="No" />
           <Box alignItems="Center" gap="200">
             {screenSize !== ScreenSize.Mobile && <Icon size="400" src={Icons.Message} />}
             <Text size="H3" truncate>
