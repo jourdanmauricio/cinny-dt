@@ -68,6 +68,7 @@ import { useAutoDiscoveryInfo } from '../../hooks/useAutoDiscoveryInfo';
 import { livekitSupport } from '../../hooks/useLivekitSupport';
 import { StateEvent } from '../../../types/matrix/room';
 import { webRTCSupported } from '../../utils/rtc';
+import * as css from './styles.css';
 
 type RoomNavItemMenuProps = {
   room: Room;
@@ -400,6 +401,7 @@ export function RoomNavItem({
               <Avatar
                 size="200"
                 radii="400"
+                className={large ? css.LargeAvatar : undefined}
                 style={large ? { width: toRem(44), height: toRem(44) } : undefined}
               >
                 {showAvatar || avatarUrl ? (
