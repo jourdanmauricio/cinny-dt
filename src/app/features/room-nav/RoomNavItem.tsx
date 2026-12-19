@@ -464,14 +464,14 @@ export function RoomNavItem({
               <Text
                 priority={unread ? '500' : '300'}
                 as="span"
-                size={largeText ? 'T500' : 'Inherit'}
+                size={largeText ? 'T400' : 'Inherit'}
                 style={titleStyle}
                 truncate={!large || largeText}
               >
                 {roomName}
               </Text>
               {dtSubtitle && (
-                <Text as="span" size={largeText ? 'T300' : 'T200'} priority="300" truncate>
+                <Text as="span" size="T200" priority="300" truncate>
                   {dtSubtitle}
                 </Text>
               )}
