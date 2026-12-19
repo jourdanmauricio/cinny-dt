@@ -71,6 +71,7 @@ import {
 import { UseStateProvider } from '../../../components/UseStateProvider';
 import { JoinAddressPrompt } from '../../../components/join-address-prompt';
 import { _RoomSearchParams } from '../../paths';
+import { DtWelcomeBanner } from '../../../features/dt-welcome/DtWelcomeBanner';
 
 type HomeMenuProps = {
   requestClose: () => void;
@@ -269,6 +270,8 @@ export function Home() {
       ) : (
         <PageNavContent scrollRef={scrollRef}>
           <Box direction="Column" gap="300">
+            {/* DT Dic-26: bienvenida de la recién aprobada, hasta que recarga */}
+            <DtWelcomeBanner />
             <NavCategory>
               {/* DT: Create Room - oculto para rol user
               <NavItem variant="Background" radii="400" aria-selected={createRoomSelected}>
