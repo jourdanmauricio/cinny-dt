@@ -38,6 +38,7 @@ import {
 import { copyToClipboard } from '../../utils/dom';
 import { markAsRead } from '../../utils/notifications';
 import { UseStateProvider } from '../../components/UseStateProvider';
+import { ScreenSize, useScreenSizeContext } from '../../hooks/useScreenSize';
 import { LeaveRoomPrompt } from '../../components/leave-room-prompt';
 import { useRoomTypingMember } from '../../hooks/useRoomTypingMembers';
 import { TypingIndicator } from '../../components/typing-indicator';
@@ -279,6 +280,9 @@ export function RoomNavItem({
   const { focusWithinProps } = useFocusWithin({ onFocusWithinChange: setHover });
   const [menuAnchor, setMenuAnchor] = useState<RectCords>();
   const isAdmin = localStorage.getItem('dt_is_admin') === 'true';
+  // DT: letra grande solo en el celular; en tablet y PC queda grande solo el ícono
+  const screenSize = useScreenSizeContext();
+  const largeText = large && screenSize === ScreenSize.Mobile;
   const unread = useRoomUnread(room.roomId, roomToUnreadAtom);
   const markedUnread = useRoomMarkedUnread(room.roomId);
   const typingMember = useRoomTypingMember(room.roomId).filter(
@@ -447,14 +451,14 @@ export function RoomNavItem({
               <Text
                 priority={unread ? '500' : '300'}
                 as="span"
-                size={large ? 'T500' : 'Inherit'}
-                style={large ? { fontWeight: 500 } : undefined}
+                size={largeText ? 'T500' : 'Inherit'}
+                style={largeText ? { fontWeight: 500 } : undefined}
                 truncate
               >
                 {roomName}
               </Text>
               {dtSubtitle && (
-                <Text as="span" size={large ? 'T300' : 'T200'} priority="300" truncate>
+                <Text as="span" size={largeText ? 'T300' : 'T200'} priority="300" truncate>
                   {dtSubtitle}
                 </Text>
               )}
