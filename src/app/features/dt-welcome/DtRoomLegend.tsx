@@ -45,7 +45,7 @@ export function DtRoomLegend({ roomId }: { roomId: string }) {
       <span className={css.Connector} aria-hidden />
       <div className={css.Card}>
         <span className={css.IconChip} aria-hidden>
-          <Icon src={legend.icon} size="200" />
+          <Icon src={legend.icon} size="100" />
         </span>
         <p className={css.Text}>{legend.text}</p>
       </div>
