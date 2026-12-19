@@ -49,21 +49,17 @@ export const Card = style([
   },
 ]);
 
-// Ícono en un cuadradito blanco con borde rosa, como en el mockup
+// Ícono suelto en rosa, sin fondo ni borde
 export const IconChip = style({
   flexShrink: 0,
   display: 'grid',
   placeItems: 'center',
-  width: toRem(30),
-  height: toRem(30),
-  borderRadius: toRem(9),
+  width: toRem(24),
+  height: toRem(24),
   color: BRAND_PINK,
-  backgroundColor: 'rgba(255, 255, 255, 0.85)',
-  boxShadow: `inset 0 0 0 1.5px rgba(214, 62, 107, 0.45)`,
   selectors: {
     [`${darkTheme} &`]: {
       color: color.Primary.Main,
-      backgroundColor: 'rgba(255, 255, 255, 0.08)',
     },
   },
 });
