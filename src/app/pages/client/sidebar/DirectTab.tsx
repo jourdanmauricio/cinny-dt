@@ -44,6 +44,7 @@ import { markAsRead } from '../../../utils/notifications';
 import { stopPropagation } from '../../../utils/keyboard';
 import { settingsAtom } from '../../../state/settings';
 import { useSetting } from '../../../state/hooks/settings';
+import { DtChatIcon } from './dtChatIcon';
 
 type DirectMenuProps = {
   requestClose: () => void;
@@ -124,7 +125,7 @@ export function DirectTab() {
             onClick={handleDirectClick}
             onContextMenu={handleContextMenu}
           >
-            <Icon src={Icons.User} filled={directSelected} />
+            <Icon src={DtChatIcon} filled={directSelected} />
           </SidebarAvatar>
         )}
       </SidebarItemTooltip>
