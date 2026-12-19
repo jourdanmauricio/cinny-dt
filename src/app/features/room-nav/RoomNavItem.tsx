@@ -283,6 +283,19 @@ export function RoomNavItem({
   // DT: letra grande solo en el celular; en tablet y PC queda grande solo el ícono
   const screenSize = useScreenSizeContext();
   const largeText = large && screenSize === ScreenSize.Mobile;
+  // En tablet y PC el ícono grande deja poco ancho: el nombre usa hasta dos líneas en lugar
+  // de cortarse con "…".
+  let titleStyle: React.CSSProperties | undefined;
+  if (largeText) titleStyle = { fontWeight: 500 };
+  else if (large) {
+    titleStyle = {
+      display: '-webkit-box',
+      WebkitLineClamp: 2,
+      WebkitBoxOrient: 'vertical',
+      overflow: 'hidden',
+      overflowWrap: 'anywhere',
+    };
+  }
   const unread = useRoomUnread(room.roomId, roomToUnreadAtom);
   const markedUnread = useRoomMarkedUnread(room.roomId);
   const typingMember = useRoomTypingMember(room.roomId).filter(
@@ -452,8 +465,8 @@ export function RoomNavItem({
                 priority={unread ? '500' : '300'}
                 as="span"
                 size={largeText ? 'T500' : 'Inherit'}
-                style={largeText ? { fontWeight: 500 } : undefined}
-                truncate
+                style={titleStyle}
+                truncate={!large || largeText}
               >
                 {roomName}
               </Text>
