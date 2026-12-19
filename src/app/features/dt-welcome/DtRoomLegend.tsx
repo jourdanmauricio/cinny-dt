@@ -1,11 +1,11 @@
 import React, { ReactNode } from 'react';
-import { useAtomValue } from 'jotai';
 import { Icon, IconSrc, Icons } from 'folds';
-import { dtWelcomeBannerAtom } from './welcomeBanner';
+import { isDtAdminSession } from '../dt-archive/archivedDms';
 import * as css from './DtRoomLegend.css';
 
-// DT Dic-26: junto con el cartel "¡Bienvenida!", un globito debajo de Anuncios y Material
-// que cuenta para qué sirve cada sala. Mismos IDs que dt-api (rooms / material-rooms.ts).
+// DT Dic-26: globito fijo debajo de Anuncios y Material en el Inicio que cuenta para qué
+// sirve cada sala (el cartel "¡Bienvenida!" es aparte y solo en el primer acceso). Solo
+// usuarias: a las admins no se les muestra. Mismos IDs que dt-api (rooms / material-rooms.ts).
 type Legend = { icon: IconSrc; text: ReactNode };
 
 const anuncios = (): Legend => ({
@@ -35,10 +35,9 @@ const LEGENDS: Record<string, () => Legend> = {
   '!MRcTczZjRlASDWYpaC:dulceterciopelo.com': () => material('Contigo'),
 };
 
-/** Globito debajo de la fila de la sala, solo mientras se ve la bienvenida. */
+/** Globito debajo de la fila de la sala (solo usuarias). */
 export function DtRoomLegend({ roomId }: { roomId: string }) {
-  const show = useAtomValue(dtWelcomeBannerAtom);
-  const legend = show ? LEGENDS[roomId]?.() : undefined;
+  const legend = isDtAdminSession() ? undefined : LEGENDS[roomId]?.();
   if (!legend) return null;
 
   return (
