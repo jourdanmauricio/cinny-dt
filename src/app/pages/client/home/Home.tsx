@@ -72,6 +72,7 @@ import { UseStateProvider } from '../../../components/UseStateProvider';
 import { JoinAddressPrompt } from '../../../components/join-address-prompt';
 import { _RoomSearchParams } from '../../paths';
 import { DtWelcomeBanner } from '../../../features/dt-welcome/DtWelcomeBanner';
+import { DtRoomLegend } from '../../../features/dt-welcome/DtRoomLegend';
 
 type HomeMenuProps = {
   requestClose: () => void;
@@ -386,6 +387,7 @@ export function Home() {
                           room.roomId
                         )}
                       />
+                      <DtRoomLegend roomId={roomId} />
                     </VirtualTile>
                   );
                 })}
