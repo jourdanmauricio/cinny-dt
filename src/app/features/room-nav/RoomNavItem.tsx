@@ -400,7 +400,7 @@ export function RoomNavItem({
               <Avatar
                 size="200"
                 radii="400"
-                style={large ? { width: toRem(56), height: toRem(56) } : undefined}
+                style={large ? { width: toRem(44), height: toRem(44) } : undefined}
               >
                 {showAvatar || avatarUrl ? (
                   <RoomAvatar
@@ -414,7 +414,7 @@ export function RoomNavItem({
                         </Text>
                       ) : (
                         <RoomIcon
-                          size={large ? '400' : '100'}
+                          size={large ? '300' : '100'}
                           joinRule={room.getJoinRule()}
                           roomType={room.getType()}
                         />
@@ -427,7 +427,7 @@ export function RoomNavItem({
                       opacity: unread ? config.opacity.P500 : config.opacity.P300,
                     }}
                     filled={selected}
-                    size={large ? '400' : '100'}
+                    size={large ? '300' : '100'}
                     joinRule={room.getJoinRule()}
                     roomType={room.getType()}
                   />

@@ -255,7 +255,7 @@ export function Home() {
   const virtualizer = useVirtualizer({
     count: sortedRooms.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => 80, // DT: filas grandes (RoomNavItem large)
+    estimateSize: () => 64, // DT: filas grandes (RoomNavItem large)
     overscan: 10,
   });
 

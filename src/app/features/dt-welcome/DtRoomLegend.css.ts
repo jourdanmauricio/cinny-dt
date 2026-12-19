@@ -4,8 +4,8 @@ import { darkTheme } from '../../../colors.css';
 import { GLASS_SHADOW, GLASS_SHADOW_DARK, GlassEdge } from '../../styles/Glass.css';
 
 const BRAND_PINK = '#D63E6B';
-// Centro del ícono de 56 px de la fila grande (padding izquierdo de NavItemContent + 28 px)
-const AVATAR_CENTER = 36;
+// Centro del ícono de 44 px de la fila grande (padding izquierdo de NavItemContent + 22 px)
+const AVATAR_CENTER = 30;
 const LINE = 2;
 
 export const Legend = style({
