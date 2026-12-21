@@ -12,32 +12,11 @@ export const SequenceCard = recipe({
     borderStyle: 'solid',
     borderWidth: outlinedWidth,
 
-    selectors: {
-      '&:first-child, :not(&) + &': {
-        borderTopLeftRadius: [radii],
-        borderTopRightRadius: [radii],
-      },
-      '&:last-child, &:not(:has(+&))': {
-        borderBottomLeftRadius: [radii],
-        borderBottomRightRadius: [radii],
-      },
-      [`&[data-first-child="true"]`]: {
-        borderTopLeftRadius: [radii],
-        borderTopRightRadius: [radii],
-      },
-      [`&[data-first-child="false"]`]: {
-        borderTopLeftRadius: 0,
-        borderTopRightRadius: 0,
-      },
-      [`&[data-last-child="true"]`]: {
-        borderBottomLeftRadius: [radii],
-        borderBottomRightRadius: [radii],
-      },
-      [`&[data-last-child="false"]`]: {
-        borderBottomLeftRadius: 0,
-        borderBottomRightRadius: 0,
-      },
+    // DT (Dic-26): cada fila con sus cuatro esquinas redondeadas. Cinny redondeaba solo arriba de
+    // la primera y abajo de la última; con esquinas de 16 px las del medio quedaban rectas.
+    borderRadius: radii,
 
+    selectors: {
       'button&': {
         cursor: 'pointer',
       },
