@@ -1,5 +1,6 @@
 import React, { forwardRef, useCallback } from 'react';
-import { Dialog, Header, config, Box, Text, Button, Spinner, color } from 'folds';
+import { Dialog, Header, config, Box, Text, Spinner, color } from 'folds';
+import { DtButton } from './dt-button';
 import { AsyncStatus, useAsyncCallback } from '../hooks/useAsyncCallback';
 import { logoutClient } from '../../client/initMatrix';
 import { useMatrixClient } from '../hooks/useMatrixClient';
@@ -71,18 +72,19 @@ export const LogoutDialog = forwardRef<HTMLDivElement, LogoutDialogProps>(
               No se pudo cerrar sesión. {logoutState.error.message}
             </Text>
           )}
+          {/* DT: botones de la web (rojo y vidrio) */}
           <Box direction="Column" gap="200">
-            <Button
-              variant="Critical"
+            <DtButton
+              variant="Danger"
               onClick={logout}
               disabled={ongoingLogout}
-              before={ongoingLogout && <Spinner variant="Critical" fill="Solid" size="200" />}
+              before={ongoingLogout && <Spinner size="200" />}
             >
-              <Text size="B400">Cerrar sesión</Text>
-            </Button>
-            <Button variant="Secondary" fill="Soft" onClick={handleClose} disabled={ongoingLogout}>
-              <Text size="B400">Cancelar</Text>
-            </Button>
+              Cerrar sesión
+            </DtButton>
+            <DtButton variant="Glass" onClick={handleClose} disabled={ongoingLogout}>
+              Cancelar
+            </DtButton>
           </Box>
         </Box>
       </Dialog>

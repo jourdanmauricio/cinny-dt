@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Avatar,
   Box,
-  Button,
   config,
   Icon,
   IconButton,
@@ -33,6 +32,7 @@ import { About } from './about';
 import { UseStateProvider } from '../../components/UseStateProvider';
 import { stopPropagation } from '../../utils/keyboard';
 import { LogoutDialog } from '../../components/LogoutDialog';
+import { DtButton } from '../../components/dt-button';
 
 export enum SettingsPages {
   GeneralPage,
@@ -179,16 +179,14 @@ export function Settings({ initialPage, requestClose }: SettingsProps) {
                 <UseStateProvider initial={false}>
                   {(logout, setLogout) => (
                     <>
-                      <Button
-                        size="300"
-                        variant="Critical"
-                        fill="None"
-                        radii="Pill"
+                      {/* DT: botón de vidrio, como los de la web */}
+                      <DtButton
+                        variant="Glass"
                         before={<Icon src={Icons.Power} size="100" />}
                         onClick={() => setLogout(true)}
                       >
-                        <Text size="B400">Cerrar sesión</Text>
-                      </Button>
+                        Cerrar sesión
+                      </DtButton>
                       {logout && (
                         <Overlay open backdrop={<OverlayBackdrop />}>
                           <OverlayCenter>

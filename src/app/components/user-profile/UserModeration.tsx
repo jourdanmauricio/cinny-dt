@@ -1,4 +1,4 @@
-import { Box, Button, color, config, Icon, Icons, Spinner, Text, Input } from 'folds';
+import { Box, color, config, Icon, Icons, Spinner, Text, Input } from 'folds';
 import React, { useCallback, useRef } from 'react';
 import { useRoom } from '../../hooks/useRoom';
 import { CutoutCard } from '../cutout-card';
@@ -9,6 +9,7 @@ import { BreakWord } from '../../styles/Text.css';
 import { useSetting } from '../../state/hooks/settings';
 import { settingsAtom } from '../../state/settings';
 import { timeDayMonYear, timeHourMinute } from '../../utils/time';
+import { DtButton } from '../dt-button';
 
 type UserKickAlertProps = {
   reason?: string;
@@ -114,16 +115,15 @@ export function UserBanAlert({ userId, reason, canUnban, bannedBy, ts }: UserBan
             </Text>
           )}
           {canUnban && (
-            <Button
+            <DtButton
               size="300"
-              variant="Critical"
-              radii="300"
+              variant="Glass"
               onClick={unban}
-              before={banning && <Spinner size="100" variant="Critical" fill="Solid" />}
+              before={banning && <Spinner size="100" />}
               disabled={banning}
             >
-              <Text size="B300">Desbloquear</Text>
-            </Button>
+              Desbloquear
+            </DtButton>
           )}
         </Box>
       </SettingTile>
@@ -189,18 +189,15 @@ export function UserInviteAlert({ userId, reason, canKick, invitedBy, ts }: User
             </Text>
           )}
           {canKick && (
-            <Button
+            <DtButton
               size="300"
-              variant="Success"
-              fill="Soft"
-              outlined
-              radii="300"
+              variant="Glass"
               onClick={kick}
-              before={kicking && <Spinner size="100" variant="Success" fill="Soft" />}
+              before={kicking && <Spinner size="100" />}
               disabled={kicking}
             >
-              <Text size="B300">Cancelar invitación</Text>
-            </Button>
+              Cancelar invitación
+            </DtButton>
           )}
         </Box>
       </SettingTile>
@@ -281,17 +278,16 @@ export function UserModeration({ userId, canKick, canBan, canInvite }: UserModer
             </Text>
           )}
         </Box>
+        {/* DT: botones de la web (vidrio; Bloquear en rojo) */}
         <Box shrink="No" gap="200">
           {canInvite && (
-            <Button
-              style={{ flexGrow: 1 }}
+            <DtButton
+              style={{ flexGrow: 1, flexBasis: 0 }}
               size="300"
-              variant="Secondary"
-              fill="Soft"
-              radii="300"
+              variant="Glass"
               before={
                 inviteState.status === AsyncStatus.Loading ? (
-                  <Spinner size="50" variant="Secondary" fill="Soft" />
+                  <Spinner size="50" />
                 ) : (
                   <Icon size="50" src={Icons.ArrowRight} />
                 )
@@ -299,19 +295,17 @@ export function UserModeration({ userId, canKick, canBan, canInvite }: UserModer
               onClick={invite}
               disabled={disabled}
             >
-              <Text size="B300">Invitar</Text>
-            </Button>
+              Invitar
+            </DtButton>
           )}
           {canKick && (
-            <Button
-              style={{ flexGrow: 1 }}
+            <DtButton
+              style={{ flexGrow: 1, flexBasis: 0 }}
               size="300"
-              variant="Critical"
-              fill="Soft"
-              radii="300"
+              variant="Glass"
               before={
                 kickState.status === AsyncStatus.Loading ? (
-                  <Spinner size="50" variant="Critical" fill="Soft" />
+                  <Spinner size="50" />
                 ) : (
                   <Icon size="50" src={Icons.ArrowLeft} />
                 )
@@ -319,19 +313,17 @@ export function UserModeration({ userId, canKick, canBan, canInvite }: UserModer
               onClick={kick}
               disabled={disabled}
             >
-              <Text size="B300">Expulsar</Text>
-            </Button>
+              Expulsar
+            </DtButton>
           )}
           {canBan && (
-            <Button
-              style={{ flexGrow: 1 }}
+            <DtButton
+              style={{ flexGrow: 1, flexBasis: 0 }}
               size="300"
-              variant="Critical"
-              fill="Solid"
-              radii="300"
+              variant="Danger"
               before={
                 banState.status === AsyncStatus.Loading ? (
-                  <Spinner size="50" variant="Critical" fill="Solid" />
+                  <Spinner size="50" />
                 ) : (
                   <Icon size="50" src={Icons.Prohibited} />
                 )
@@ -339,8 +331,8 @@ export function UserModeration({ userId, canKick, canBan, canInvite }: UserModer
               onClick={ban}
               disabled={disabled}
             >
-              <Text size="B300">Bloquear</Text>
-            </Button>
+              Bloquear
+            </DtButton>
           )}
         </Box>
       </Box>

@@ -1,4 +1,4 @@
-import { Box, Button, config, Icon, Icons, Text } from 'folds';
+import { Box, config, Icon, Icons } from 'folds';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserHero, UserHeroName } from './UserHero';
@@ -18,6 +18,7 @@ import { useIgnoredUsers } from '../../hooks/useIgnoredUsers';
 import { useMembership } from '../../hooks/useMembership';
 import { Membership } from '../../../types/matrix/room';
 import { useRoomCreators } from '../../hooks/useRoomCreators';
+import { DtButton } from '../dt-button';
 import { useRoomPermissions } from '../../hooks/useRoomPermissions';
 import { useMemberPowerCompare } from '../../hooks/useMemberPowerCompare';
 import { CreatorChip } from './CreatorChip';
@@ -130,16 +131,15 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
             />
             {userId !== myUserId && isAdmin && !myDmOff && (
               <Box shrink="No">
-                <Button
+                {/* DT: botón rosa, como los de la web */}
+                <DtButton
                   size="300"
                   variant="Primary"
-                  fill="Solid"
-                  radii="300"
                   before={<Icon size="50" src={Icons.Message} filled />}
                   onClick={handleMessage}
                 >
-                  <Text size="B300">Mensaje</Text>
-                </Button>
+                  Mensaje
+                </DtButton>
               </Box>
             )}
           </Box>

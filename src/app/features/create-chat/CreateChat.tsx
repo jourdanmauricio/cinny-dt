@@ -1,4 +1,4 @@
-import { Box, Button, color, Icon, Icons, Input, Spinner, Text } from 'folds';
+import { Box, color, Icon, Icons, Input, Spinner, Text } from 'folds';
 import React, { FormEventHandler, useCallback, useEffect, useRef, useState } from 'react';
 import { MatrixError, Preset, Visibility } from 'matrix-js-sdk';
 import { useNavigate } from 'react-router-dom';
@@ -17,6 +17,7 @@ import { getDirectPath, getDirectRoomPath } from '../../pages/pathUtils';
 import { AppIdMatch, AppIdMatches, searchByAppId } from '../../components/app-id-search';
 import { recoverArchivedDmWith } from '../dt-archive/archivedDms';
 import { isDtAdminDmOff, useDtAdmins } from '../../state/dtAdmins';
+import { DtButton } from '../../components/dt-button';
 
 type CreateChatProps = {
   defaultUserId?: string;
@@ -191,16 +192,15 @@ export function CreateChat({ defaultUserId }: CreateChatProps) {
         </Box>
       )}
       <Box shrink="No" direction="Column" gap="200">
-        <Button
+        {/* DT: botón rosa, como los de la web */}
+        <DtButton
           type="submit"
-          size="500"
           variant="Primary"
-          radii="400"
           disabled={disabled}
-          before={loading && <Spinner variant="Primary" fill="Solid" size="200" />}
+          before={loading && <Spinner size="200" />}
         >
-          <Text size="B500">Crear</Text>
-        </Button>
+          Crear
+        </DtButton>
       </Box>
     </Box>
   );

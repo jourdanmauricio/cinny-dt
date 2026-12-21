@@ -65,6 +65,13 @@ export const DtButton = recipe({
         borderColor: 'rgba(255, 255, 255, 0.9)',
         boxShadow: '0 4px 12px rgba(107, 61, 78, 0.09), inset 0 1px 0 #fff',
       },
+      // Acciones que no se deshacen (cerrar sesión, bloquear): el "destructive" de la web
+      Danger: {
+        background: 'linear-gradient(180deg, #F0727E, #DC3D52)',
+        color: '#fff',
+        borderColor: 'rgba(255, 255, 255, 0.6)',
+        boxShadow: '0 6px 16px rgba(220, 61, 82, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
+      },
       // Error al cargar: misma forma, con los colores de error para que se distinga
       Critical: {
         background: color.Critical.Container,
