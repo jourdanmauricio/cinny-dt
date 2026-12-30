@@ -21,7 +21,7 @@ import { Room } from 'matrix-js-sdk';
 import * as css from './styles.css';
 import { stopPropagation } from '../../utils/keyboard';
 import { getMemberAvatarMxc, getMemberDisplayName } from '../../utils/room';
-import { getMxIdLocalPart, mxcUrlToHttp } from '../../utils/matrix';
+import { mxcUrlToHttp, USER_FALLBACK_NAME } from '../../utils/matrix';
 import { useMatrixClient } from '../../hooks/useMatrixClient';
 import { useMediaAuthentication } from '../../hooks/useMediaAuthentication';
 import { UserAvatar } from '../../components/user-avatar';
@@ -73,8 +73,7 @@ export function LiveChip({ count, room, members }: LiveChipProps) {
                   {members.map((callMember) => {
                     const userId = callMember.sender;
                     if (!userId) return null;
-                    const name =
-                      getMemberDisplayName(room, userId) ?? getMxIdLocalPart(userId) ?? userId;
+                    const name = getMemberDisplayName(room, userId) ?? USER_FALLBACK_NAME;
                     const avatarMxc = getMemberAvatarMxc(room, userId);
                     const avatarUrl = avatarMxc
                       ? mxcUrlToHttp(mx, avatarMxc, useAuthentication, 96, 96) ?? undefined

@@ -4,7 +4,7 @@ import React from 'react';
 import { Room } from 'matrix-js-sdk';
 import { UserAvatar } from '../../components/user-avatar';
 import { getMemberAvatarMxc, getMemberDisplayName } from '../../utils/room';
-import { getMxIdLocalPart, mxcUrlToHttp } from '../../utils/matrix';
+import { mxcUrlToHttp, USER_FALLBACK_NAME } from '../../utils/matrix';
 import { useMatrixClient } from '../../hooks/useMatrixClient';
 import { useMediaAuthentication } from '../../hooks/useMediaAuthentication';
 import { StackedAvatar } from '../../components/stacked-avatar';
@@ -31,7 +31,7 @@ export function MemberGlance({ room, members, speakers, max = 6 }: MemberGlanceP
       {visibleMembers.map((callMember) => {
         const { userId } = callMember;
         if (!userId) return null;
-        const name = getMemberDisplayName(room, userId) ?? getMxIdLocalPart(userId) ?? userId;
+        const name = getMemberDisplayName(room, userId) ?? USER_FALLBACK_NAME;
         const avatarMxc = getMemberAvatarMxc(room, userId);
         const avatarUrl = avatarMxc
           ? mxcUrlToHttp(mx, avatarMxc, useAuthentication, 96, 96) ?? undefined

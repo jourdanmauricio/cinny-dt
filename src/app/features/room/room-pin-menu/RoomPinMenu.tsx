@@ -41,7 +41,7 @@ import {
   UsernameBold,
 } from '../../../components/message';
 import { UserAvatar } from '../../../components/user-avatar';
-import { getMxIdLocalPart, mxcUrlToHttp } from '../../../utils/matrix';
+import { mxcUrlToHttp, USER_FALLBACK_NAME } from '../../../utils/matrix';
 import { useMatrixClient } from '../../../hooks/useMatrixClient';
 import {
   getEditedEvent,
@@ -175,7 +175,7 @@ function PinnedMessage({
     );
 
   const sender = pinnedEvent.getSender()!;
-  const displayName = getMemberDisplayName(room, sender) ?? getMxIdLocalPart(sender) ?? sender;
+  const displayName = getMemberDisplayName(room, sender) ?? USER_FALLBACK_NAME;
   const senderAvatarMxc = getMemberAvatarMxc(room, sender);
   const getContent = (() => pinnedEvent.getContent()) as GetContentCallback;
 
@@ -530,7 +530,8 @@ export const RoomPinMenu = forwardRef<HTMLDivElement, RoomPinMenuProps>(
                         Sin mensajes fijados
                       </Text>
                       <Text size="T400" align="Center">
-                        Los usuarios con el nivel de permisos suficiente pueden fijar mensajes desde el menú contextual.
+                        Los usuarios con el nivel de permisos suficiente pueden fijar mensajes desde
+                        el menú contextual.
                       </Text>
                     </Box>
                   </Box>

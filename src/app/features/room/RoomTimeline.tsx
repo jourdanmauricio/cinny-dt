@@ -46,7 +46,12 @@ import {
 } from 'folds';
 import { isKeyHotkey } from 'is-hotkey';
 import { Opts as LinkifyOpts } from 'linkifyjs';
-import { eventWithShortcode, factoryEventSentBy, getMxIdLocalPart } from '../../utils/matrix';
+import {
+  eventWithShortcode,
+  factoryEventSentBy,
+  USER_FALLBACK_NAME,
+  isUserId,
+} from '../../utils/matrix';
 import { useMatrixClient } from '../../hooks/useMatrixClient';
 import { useVirtualPaginator, ItemRange } from '../../hooks/useVirtualPaginator';
 import { useAlive } from '../../hooks/useAlive';
@@ -588,6 +593,13 @@ export function RoomTimeline({
       const mEvent = getTimelineEvent(evtTimeline, getTimelineRelativeIndex(i, baseIndex));
       const sender = mEvent?.getSender();
       if (sender) ids.add(sender);
+      // DT: también las etiquetadas, para mostrar su nombre aunque no hayan escrito
+      const mentioned = mEvent?.getContent()['m.mentions']?.user_ids;
+      if (Array.isArray(mentioned)) {
+        mentioned.forEach((id) => {
+          if (typeof id === 'string' && isUserId(id)) ids.add(id);
+        });
+      }
     }
     return Array.from(ids);
   }, [timeline]);
@@ -988,7 +1000,7 @@ export function RoomTimeline({
         console.warn('Button should have "data-user-id" attribute!');
         return;
       }
-      const name = getMemberDisplayName(room, userId) ?? getMxIdLocalPart(userId) ?? userId;
+      const name = getMemberDisplayName(room, userId) ?? USER_FALLBACK_NAME;
       editor.insertNode(
         createMentionElement(
           userId,
@@ -1114,8 +1126,7 @@ export function RoomTimeline({
           editedEvent?.getContent()['m.new_content'] ?? mEvent.getContent()) as GetContentCallback;
 
         const senderId = mEvent.getSender() ?? '';
-        const senderDisplayName =
-          getMemberDisplayName(room, senderId) ?? getMxIdLocalPart(senderId) ?? senderId;
+        const senderDisplayName = getMemberDisplayName(room, senderId) ?? USER_FALLBACK_NAME;
 
         return (
           <Message
@@ -1283,7 +1294,7 @@ export function RoomTimeline({
 
                   const senderId = mEvent.getSender() ?? '';
                   const senderDisplayName =
-                    getMemberDisplayName(room, senderId) ?? getMxIdLocalPart(senderId) ?? senderId;
+                    getMemberDisplayName(room, senderId) ?? USER_FALLBACK_NAME;
                   return (
                     <RenderMessageContent
                       displayName={senderDisplayName}
@@ -1427,7 +1438,7 @@ export function RoomTimeline({
       [StateEvent.RoomName]: (mEventId, mEvent, item) => {
         const highlighted = focusItem?.index === item && focusItem.highlight;
         const senderId = mEvent.getSender() ?? '';
-        const senderName = getMemberDisplayName(room, senderId) || getMxIdLocalPart(senderId);
+        const senderName = getMemberDisplayName(room, senderId) || USER_FALLBACK_NAME;
 
         const timeJSX = (
           <Time
@@ -1471,7 +1482,7 @@ export function RoomTimeline({
       [StateEvent.RoomTopic]: (mEventId, mEvent, item) => {
         const highlighted = focusItem?.index === item && focusItem.highlight;
         const senderId = mEvent.getSender() ?? '';
-        const senderName = getMemberDisplayName(room, senderId) || getMxIdLocalPart(senderId);
+        const senderName = getMemberDisplayName(room, senderId) || USER_FALLBACK_NAME;
 
         const timeJSX = (
           <Time
@@ -1514,7 +1525,7 @@ export function RoomTimeline({
       [StateEvent.RoomAvatar]: (mEventId, mEvent, item) => {
         const highlighted = focusItem?.index === item && focusItem.highlight;
         const senderId = mEvent.getSender() ?? '';
-        const senderName = getMemberDisplayName(room, senderId) || getMxIdLocalPart(senderId);
+        const senderName = getMemberDisplayName(room, senderId) || USER_FALLBACK_NAME;
 
         const timeJSX = (
           <Time
@@ -1557,7 +1568,7 @@ export function RoomTimeline({
       [StateEvent.GroupCallMemberPrefix]: (mEventId, mEvent, item) => {
         const highlighted = focusItem?.index === item && focusItem.highlight;
         const senderId = mEvent.getSender() ?? '';
-        const senderName = getMemberDisplayName(room, senderId) || getMxIdLocalPart(senderId);
+        const senderName = getMemberDisplayName(room, senderId) || USER_FALLBACK_NAME;
 
         const content = mEvent.getContent();
         const prevContent = mEvent.getPrevContent();
@@ -1610,7 +1621,7 @@ export function RoomTimeline({
       if (!showHiddenEvents) return null;
       const highlighted = focusItem?.index === item && focusItem.highlight;
       const senderId = mEvent.getSender() ?? '';
-      const senderName = getMemberDisplayName(room, senderId) || getMxIdLocalPart(senderId);
+      const senderName = getMemberDisplayName(room, senderId) || USER_FALLBACK_NAME;
 
       const timeJSX = (
         <Time
@@ -1659,7 +1670,7 @@ export function RoomTimeline({
 
       const highlighted = focusItem?.index === item && focusItem.highlight;
       const senderId = mEvent.getSender() ?? '';
-      const senderName = getMemberDisplayName(room, senderId) || getMxIdLocalPart(senderId);
+      const senderName = getMemberDisplayName(room, senderId) || USER_FALLBACK_NAME;
 
       const timeJSX = (
         <Time

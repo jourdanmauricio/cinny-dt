@@ -2,14 +2,14 @@ import { Box, config, Icon, Icons } from 'folds';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserHero, UserHeroName } from './UserHero';
-import { getMxIdServer, mxcUrlToHttp } from '../../utils/matrix';
+import { getMxIdServer, mxcUrlToHttp, USER_FALLBACK_NAME } from '../../utils/matrix';
 import { getMemberAvatarMxc, getMemberDisplayName } from '../../utils/room';
 import { useMatrixClient } from '../../hooks/useMatrixClient';
 import { useMediaAuthentication } from '../../hooks/useMediaAuthentication';
 import { usePowerLevels } from '../../hooks/usePowerLevels';
 import { useRoom } from '../../hooks/useRoom';
 import { useUserPresence } from '../../hooks/useUserPresence';
-import { IgnoredUserAlert, MutualRoomsChip, OptionsChip, ServerChip, ShareChip } from './UserChips';
+import { IgnoredUserAlert, MutualRoomsChip, OptionsChip, ServerChip } from './UserChips';
 import { useCloseUserRoomProfile } from '../../state/hooks/userRoomProfile';
 import { useCloseRoomSettings } from '../../state/hooks/roomSettings';
 import { PowerChip } from './PowerChip';
@@ -113,6 +113,9 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
     navigate(withSearchParam(getDirectCreatePath(), directSearchParam));
   };
 
+  // DT: el nombre, nunca el @usuario
+  const nameOf = (id?: string) => id && (getMemberDisplayName(room, id) ?? USER_FALLBACK_NAME);
+
   return (
     <Box direction="Column">
       <UserHero
@@ -125,7 +128,6 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
           <Box gap="400" alignItems="Start">
             <UserHeroName
               displayName={displayName}
-              userId={userId}
               sugoId={isAdmin && userId !== myUserId ? profileInfo.sugoId : null}
               appOrigin={isAdmin && userId !== myUserId ? profileInfo.appOrigin : null}
             />
@@ -145,7 +147,6 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
           </Box>
           <Box alignItems="Center" gap="200" wrap="Wrap">
             {server && <ServerChip server={server} />}
-            <ShareChip userId={userId} />
             {creator ? <CreatorChip /> : <PowerChip userId={userId} />}
             {userId !== myUserId && <MutualRoomsChip userId={userId} />}
             {userId !== myUserId && <OptionsChip userId={userId} />}
@@ -157,7 +158,7 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
             userId={userId}
             reason={member.events.member?.getContent().reason}
             canUnban={canUnban}
-            bannedBy={member.events.member?.getSender()}
+            bannedBy={nameOf(member.events.member?.getSender())}
             ts={member.events.member?.getTs()}
           />
         )}
@@ -167,7 +168,7 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
           member.events.member.getSender() !== userId && (
             <UserKickAlert
               reason={member.events.member?.getContent().reason}
-              kickedBy={member.events.member?.getSender()}
+              kickedBy={nameOf(member.events.member?.getSender())}
               ts={member.events.member?.getTs()}
             />
           )}
@@ -176,7 +177,7 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
             userId={userId}
             reason={member.events.member?.getContent().reason}
             canKick={canKickUser}
-            invitedBy={member.events.member?.getSender()}
+            invitedBy={nameOf(member.events.member?.getSender())}
             ts={member.events.member?.getTs()}
           />
         )}

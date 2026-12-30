@@ -50,9 +50,9 @@ import { RoomAvatar } from '../../../components/room-avatar';
 import {
   addRoomIdToMDirect,
   getCanonicalAliasOrRoomId,
-  getMxIdLocalPart,
   guessDmRoomUserId,
   rateLimitedActions,
+  USER_FALLBACK_NAME,
 } from '../../../utils/matrix';
 import { Time } from '../../../components/message';
 import { useElementSizeObserver } from '../../../hooks/useElementSizeObserver';
@@ -115,7 +115,7 @@ const makeInviteData = (mx: MatrixClient, room: Room, useAuthentication: boolean
   const senderId = memberEvent?.getSender();
 
   const senderName = senderId
-    ? getMemberDisplayName(room, senderId) ?? getMxIdLocalPart(senderId) ?? senderId
+    ? getMemberDisplayName(room, senderId) ?? USER_FALLBACK_NAME
     : undefined;
   const inviteTs = memberEvent?.getTs();
   const reason =

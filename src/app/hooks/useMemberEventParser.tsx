@@ -1,8 +1,8 @@
 import React, { ReactNode } from 'react';
 import { IconSrc, Icons } from 'folds';
-import { MatrixEvent } from 'matrix-js-sdk';
+import { MatrixEvent, RoomMember } from 'matrix-js-sdk';
 import { IMemberContent, Membership } from '../../types/matrix/room';
-import { getMxIdLocalPart } from '../utils/matrix';
+import { USER_FALLBACK_NAME } from '../utils/matrix';
 import { isMembershipChanged } from '../utils/room';
 
 export type ParsedResult = {
@@ -26,11 +26,14 @@ export const useMemberEventParser = (): MemberEventParser => {
         body: 'Broken membership event',
       };
 
-    const senderName = getMxIdLocalPart(senderId);
+    // DT: nunca el @usuario. Al salir o ser expulsada el evento no trae nombre: vale el anterior.
+    const knownName = (member: RoomMember | null, id: string) =>
+      member?.rawDisplayName && member.rawDisplayName !== id ? member.rawDisplayName : undefined;
+    const senderName = knownName(mEvent.sender, senderId) ?? USER_FALLBACK_NAME;
     const userName =
-      typeof content.displayname === 'string'
-        ? content.displayname || getMxIdLocalPart(userId)
-        : getMxIdLocalPart(userId);
+      content.displayname ||
+      prevContent.displayname ||
+      (knownName(mEvent.target, userId) ?? USER_FALLBACK_NAME);
 
     if (isMembershipChanged(mEvent)) {
       // DT (Nov-26 Req 7): avisos en castellano, fijos en el código. Al traducirlos se
@@ -179,10 +182,7 @@ export const useMemberEventParser = (): MemberEventParser => {
     }
 
     if (content.displayname !== prevContent.displayname) {
-      const prevUserName =
-        typeof prevContent.displayname === 'string'
-          ? prevContent.displayname || getMxIdLocalPart(userId)
-          : getMxIdLocalPart(userId);
+      const prevUserName = prevContent.displayname || USER_FALLBACK_NAME;
 
       return {
         icon: Icons.Mention,

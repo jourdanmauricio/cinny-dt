@@ -306,7 +306,6 @@ export function Search({ requestClose }: SearchProps) {
 
                       const dm = mDirects.has(roomId);
                       const dmUserId = dm && getDmUserId(roomId, getRoom, mx.getSafeUserId());
-                      const dmUsername = dmUserId && getMxIdLocalPart(dmUserId);
                       const dmUserServer = dmUserId && getMxIdServer(dmUserId);
 
                       const allParents = getAllParents(roomToParents, roomId);
@@ -388,14 +387,6 @@ export function Search({ requestClose }: SearchProps) {
                                 ? highlightText(queryHighlighRegex, [roomName])
                                 : roomName}
                             </Text>
-                            {dmUsername && (
-                              <Text as="span" size="T200" priority="300" truncate>
-                                @
-                                {queryHighlighRegex
-                                  ? highlightText(queryHighlighRegex, [dmUsername])
-                                  : dmUsername}
-                              </Text>
-                            )}
                             {!dm && perfectParent && perfectParent !== perfectOrphanParent && (
                               <Text size="T200" priority="300" truncate>
                                 — {getRoom(perfectParent)?.name ?? perfectParent}
@@ -412,8 +403,8 @@ export function Search({ requestClose }: SearchProps) {
             <Line size="300" />
             <Box shrink="No" justifyContent="Center" style={{ padding: config.space.S200 }}>
               <Text size="T200" priority="300">
-                Escribe <b>#</b> para salas, <b>@</b> para mensajes directos y <b>*</b> para espacios. Atajo:{' '}
-                <b>{isMacOS() ? KeySymbol.Command : 'Ctrl'} + k</b>
+                Escribe <b>#</b> para salas, <b>@</b> para mensajes directos y <b>*</b> para
+                espacios. Atajo: <b>{isMacOS() ? KeySymbol.Command : 'Ctrl'} + k</b>
               </Text>
             </Box>
           </Modal>

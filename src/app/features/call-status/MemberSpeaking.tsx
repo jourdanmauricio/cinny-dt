@@ -2,7 +2,7 @@ import { Room } from 'matrix-js-sdk';
 import React from 'react';
 import { Box, Icon, Icons, Text } from 'folds';
 import { getMemberDisplayName } from '../../utils/room';
-import { getMxIdLocalPart } from '../../utils/matrix';
+import { USER_FALLBACK_NAME } from '../../utils/matrix';
 
 type MemberSpeakingProps = {
   room: Room;
@@ -10,7 +10,7 @@ type MemberSpeakingProps = {
 };
 export function MemberSpeaking({ room, speakers }: MemberSpeakingProps) {
   const speakingNames = Array.from(speakers).map(
-    (userId) => getMemberDisplayName(room, userId) ?? getMxIdLocalPart(userId) ?? userId
+    (userId) => getMemberDisplayName(room, userId) ?? USER_FALLBACK_NAME
   );
   return (
     <Box alignItems="Center" gap="100">

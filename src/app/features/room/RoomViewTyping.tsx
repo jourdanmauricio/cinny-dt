@@ -6,7 +6,7 @@ import { useSetAtom } from 'jotai';
 import { roomIdToTypingMembersAtom } from '../../state/typingMembers';
 import { TypingIndicator } from '../../components/typing-indicator';
 import { getMemberDisplayName } from '../../utils/room';
-import { getMxIdLocalPart } from '../../utils/matrix';
+import { USER_FALLBACK_NAME } from '../../utils/matrix';
 import * as css from './RoomViewTyping.css';
 import { useMatrixClient } from '../../hooks/useMatrixClient';
 import { useRoomTypingMember } from '../../hooks/useRoomTypingMembers';
@@ -22,9 +22,7 @@ export const RoomViewTyping = as<'div', RoomViewTypingProps>(
 
     const typingNames = typingMembers
       .filter((receipt) => receipt.userId !== mx.getUserId())
-      .map(
-        (receipt) => getMemberDisplayName(room, receipt.userId) ?? getMxIdLocalPart(receipt.userId)
-      )
+      .map((receipt) => getMemberDisplayName(room, receipt.userId) ?? USER_FALLBACK_NAME)
       .reverse();
 
     if (typingNames.length === 0) {

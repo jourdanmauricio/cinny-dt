@@ -61,8 +61,8 @@ import {
   TUploadContent,
   encryptFile,
   getImageInfo,
-  getMxIdLocalPart,
   mxcUrlToHttp,
+  USER_FALLBACK_NAME,
 } from '../../utils/matrix';
 import { useTypingStatusUpdater } from '../../hooks/useTypingStatusUpdater';
 import { useFilePicker } from '../../hooks/useFilePicker';
@@ -672,9 +672,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
                         username={
                           <Text size="T300" truncate>
                             <b>
-                              {getMemberDisplayName(room, replyDraft.userId) ??
-                                getMxIdLocalPart(replyDraft.userId) ??
-                                replyDraft.userId}
+                              {getMemberDisplayName(room, replyDraft.userId) ?? USER_FALLBACK_NAME}
                             </b>
                           </Text>
                         }

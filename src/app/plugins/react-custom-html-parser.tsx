@@ -27,6 +27,7 @@ import {
   getCanonicalAliasRoomId,
   isRoomAlias,
   mxcUrlToHttp,
+  USER_FALLBACK_NAME,
 } from '../utils/matrix';
 import { getMemberDisplayName } from '../utils/room';
 import { EMOJI_PATTERN, sanitizeForRegex, URL_NEG_LB } from '../utils/regex';
@@ -86,6 +87,19 @@ export const renderMatrixMention = (
   const userId = parseMatrixToUser(href);
   if (userId) {
     const currentRoom = mx.getRoom(currentRoomId);
+    // DT: si el teléfono no tiene cargada a la persona, vale el nombre que ya viene escrito en
+    // el mensaje; el @usuario (sale del email) no se muestra nunca.
+    const written =
+      typeof customProps.children === 'string' ? customProps.children.trim().replace(/^@/, '') : '';
+    const localPart = getMxIdLocalPart(userId);
+    const writtenName =
+      written && written !== localPart && !written.startsWith(`${localPart}:`)
+        ? written
+        : undefined;
+    const name =
+      (currentRoom && getMemberDisplayName(currentRoom, userId)) ??
+      writtenName ??
+      USER_FALLBACK_NAME;
 
     return (
       <a
@@ -94,9 +108,7 @@ export const renderMatrixMention = (
         className={css.Mention({ highlight: mx.getUserId() === userId })}
         data-mention-id={userId}
       >
-        {`@${
-          (currentRoom && getMemberDisplayName(currentRoom, userId)) ?? getMxIdLocalPart(userId)
-        }`}
+        {`@${name}`}
       </a>
     );
   }

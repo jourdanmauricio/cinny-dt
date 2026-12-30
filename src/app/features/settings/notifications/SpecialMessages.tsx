@@ -139,7 +139,7 @@ export function SpecialMessagesNotifications() {
         gap="400"
       >
         <SettingTile
-          title={`Mencionar ID de usuario ("${userId}")`}
+          title="Te etiquetan"
           after={
             <MentionModeSwitcher
               pushRules={pushRules}
@@ -173,7 +173,7 @@ export function SpecialMessagesNotifications() {
         gap="400"
       >
         <SettingTile
-          title={`Contiene nombre de usuario ("${getMxIdLocalPart(userId)}")`}
+          title="Contiene tu nombre de usuario"
           after={
             <MentionModeSwitcher
               pushRules={pushRules}

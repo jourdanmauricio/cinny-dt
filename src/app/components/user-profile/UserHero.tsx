@@ -15,7 +15,7 @@ import FocusTrap from 'focus-trap-react';
 import * as css from './styles.css';
 import { UserAvatar } from '../user-avatar';
 import colorMXID from '../../../util/colorMXID';
-import { getMxIdLocalPart } from '../../utils/matrix';
+import { USER_FALLBACK_NAME } from '../../utils/matrix';
 import { BreakWord, LineClamp3 } from '../../styles/Text.css';
 import { UserPresence } from '../../hooks/useUserPresence';
 import { AvatarPresence, PresenceBadge } from '../presence';
@@ -40,7 +40,12 @@ export function UserHero({ userId, avatarUrl, presence }: UserHeroProps) {
         }}
       >
         {avatarUrl && (
-          <img className={css.UserHeroCover} src={avatarUrl} alt={userId} draggable="false" />
+          <img
+            className={css.UserHeroCover}
+            src={avatarUrl}
+            alt="Foto de perfil"
+            draggable="false"
+          />
         )}
       </div>
       <div className={css.UserHeroAvatarContainer}>
@@ -60,7 +65,7 @@ export function UserHero({ userId, avatarUrl, presence }: UserHeroProps) {
               className={css.UserHeroAvatarImg}
               userId={userId}
               src={avatarUrl}
-              alt={userId}
+              alt="Foto de perfil"
               renderFallback={() => <Icon size="500" src={Icons.User} filled />}
             />
           </Avatar>
@@ -79,7 +84,7 @@ export function UserHero({ userId, avatarUrl, presence }: UserHeroProps) {
                 <Modal size="500" onContextMenu={(evt: any) => evt.stopPropagation()}>
                   <ImageViewer
                     src={viewAvatar}
-                    alt={userId}
+                    alt="Foto de perfil"
                     requestClose={() => setViewAvatar(undefined)}
                   />
                 </Modal>
@@ -97,27 +102,19 @@ const APP_ORIGIN_LABEL: Record<AppOrigin, string> = { sugo: 'Sugo', contigo: 'Co
 
 type UserHeroNameProps = {
   displayName?: string;
-  userId: string;
   sugoId?: string | null;
   appOrigin?: AppOrigin | null;
 };
-export function UserHeroName({ displayName, userId, sugoId, appOrigin }: UserHeroNameProps) {
-  const username = getMxIdLocalPart(userId);
-
+export function UserHeroName({ displayName, sugoId, appOrigin }: UserHeroNameProps) {
   return (
     <Box grow="Yes" direction="Column" gap="0">
       <Box alignItems="Baseline" gap="200" wrap="Wrap">
         <Text
           size="H4"
           className={classNames(BreakWord, LineClamp3)}
-          title={displayName ?? username}
+          title={displayName ?? USER_FALLBACK_NAME}
         >
-          {displayName ?? username ?? userId}
-        </Text>
-      </Box>
-      <Box alignItems="Center" gap="100" wrap="Wrap">
-        <Text size="T200" className={classNames(BreakWord, LineClamp3)} title={username}>
-          @{username}
+          {displayName ?? USER_FALLBACK_NAME}
         </Text>
       </Box>
       {appOrigin && (

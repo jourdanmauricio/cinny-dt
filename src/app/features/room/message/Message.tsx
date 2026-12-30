@@ -55,9 +55,9 @@ import {
 } from '../../../utils/room';
 import {
   getCanonicalAliasOrRoomId,
-  getMxIdLocalPart,
   isRoomAlias,
   mxcUrlToHttp,
+  USER_FALLBACK_NAME,
 } from '../../../utils/matrix';
 import { MessageLayout, MessageSpacing } from '../../../state/settings';
 import { useMatrixClient } from '../../../hooks/useMatrixClient';
@@ -740,8 +740,7 @@ export const Message = as<'div', MessageProps>(
     const [menuAnchor, setMenuAnchor] = useState<RectCords>();
     const [emojiBoardAnchor, setEmojiBoardAnchor] = useState<RectCords>();
 
-    const senderDisplayName =
-      getMemberDisplayName(room, senderId) ?? getMxIdLocalPart(senderId) ?? senderId;
+    const senderDisplayName = getMemberDisplayName(room, senderId) ?? USER_FALLBACK_NAME;
     const senderAvatarMxc = getMemberAvatarMxc(room, senderId);
 
     const tagColor = memberPowerTag?.color
@@ -782,16 +781,6 @@ export const Message = as<'div', MessageProps>(
           </Box>
         )}
         <Box shrink="No" gap="100">
-          {messageLayout === MessageLayout.Modern && hover && (
-            <>
-              <Text as="span" size="T200" priority="300">
-                {senderId}
-              </Text>
-              <Text as="span" size="T200" priority="300">
-                |
-              </Text>
-            </>
-          )}
           <Time
             ts={mEvent.getTs()}
             compact={messageLayout === MessageLayout.Compact}

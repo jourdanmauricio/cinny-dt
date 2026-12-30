@@ -15,7 +15,12 @@ import {
 import { onTabPress } from '../../../utils/keyboard';
 import { createMentionElement, moveCursor, replaceWithElement } from '../utils';
 import { useKeyDown } from '../../../hooks/useKeyDown';
-import { getMxIdLocalPart, getMxIdServer, isUserId } from '../../../utils/matrix';
+import {
+  getMxIdLocalPart,
+  getMxIdServer,
+  isUserId,
+  USER_FALLBACK_NAME,
+} from '../../../utils/matrix';
 import { getMemberDisplayName, getMemberSearchStr } from '../../../utils/room';
 import { UserAvatar } from '../../user-avatar';
 import { useMediaAuthentication } from '../../../hooks/useMediaAuthentication';
@@ -129,12 +134,12 @@ export function UserMentionAutocomplete({
         return;
       }
       const roomMember = autoCompleteMembers[0];
-      handleAutocomplete(roomMember.userId, roomMember.name);
+      handleAutocomplete(roomMember.userId, getName(roomMember));
     });
   });
 
   const getName = (member: RoomMember) =>
-    getMemberDisplayName(room, member.userId) ?? getMxIdLocalPart(member.userId) ?? member.userId;
+    getMemberDisplayName(room, member.userId) ?? USER_FALLBACK_NAME;
 
   return (
     <AutocompleteMenu headerContent={<Text size="L400">Mentions</Text>} requestClose={requestClose}>
@@ -166,11 +171,6 @@ export function UserMentionAutocomplete({
                 onTabPress(evt, () => handleAutocomplete(roomMember.userId, getName(roomMember)))
               }
               onClick={() => handleAutocomplete(roomMember.userId, getName(roomMember))}
-              after={
-                <Text size="T200" priority="300" truncate>
-                  {roomMember.userId}
-                </Text>
-              }
               before={
                 <Avatar size="200">
                   <UserAvatar

@@ -34,7 +34,7 @@ import { SequenceCardStyle } from '../styles.css';
 import { SettingTile } from '../../../components/setting-tile';
 import { useMatrixClient } from '../../../hooks/useMatrixClient';
 import { UserProfile, useUserProfile } from '../../../hooks/useUserProfile';
-import { getMxIdLocalPart, mxcUrlToHttp } from '../../../utils/matrix';
+import { mxcUrlToHttp, USER_FALLBACK_NAME } from '../../../utils/matrix';
 import { UserAvatar } from '../../../components/user-avatar';
 import { useMediaAuthentication } from '../../../hooks/useMediaAuthentication';
 import { nameInitials } from '../../../utils/common';
@@ -58,7 +58,7 @@ function ProfileAvatar({ profile, userId }: ProfileProps) {
   const [alertRemove, setAlertRemove] = useState(false);
   const disableSetAvatar = capabilities['m.set_avatar_url']?.enabled === false;
 
-  const defaultDisplayName = profile.displayName ?? getMxIdLocalPart(userId) ?? userId;
+  const defaultDisplayName = profile.displayName ?? USER_FALLBACK_NAME;
   const avatarUrl = profile.avatarUrl
     ? mxcUrlToHttp(mx, profile.avatarUrl, useAuthentication, 96, 96, 'crop') ?? undefined
     : undefined;
@@ -211,7 +211,7 @@ function ProfileDisplayName({ profile, userId }: ProfileProps) {
   const capabilities = useCapabilities();
   const disableSetDisplayname = capabilities['m.set_displayname']?.enabled === false;
 
-  const defaultDisplayName = profile.displayName ?? getMxIdLocalPart(userId) ?? userId;
+  const defaultDisplayName = profile.displayName ?? USER_FALLBACK_NAME;
   const [displayName, setDisplayName] = useState<string>(defaultDisplayName);
   const [changingDisplayName, setChangingDisplayName] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -31,6 +31,12 @@ export const getMxIdServer = (userId: string): string | undefined => matchMxId(u
 
 export const getMxIdLocalPart = (userId: string): string | undefined => matchMxId(userId)?.[2];
 
+/**
+ * DT (Dic-26): el @usuario se arma con el email (cuentas viejas), así que nunca se muestra en
+ * pantalla. Cuando no se conoce el nombre de la persona se muestra esto.
+ */
+export const USER_FALLBACK_NAME = 'Usuaria';
+
 export const isUserId = (id: string): boolean => validMxId(id) && id.startsWith('@');
 
 export const isRoomId = (id: string): boolean => id.startsWith('!');
